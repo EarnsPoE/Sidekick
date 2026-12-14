@@ -39,8 +39,11 @@ This runs every test project. The ones that matter for new features:
   copied from the game. The test parses it, builds the trade filters and the trade search request, and compares them
   with `<name>.request.json`. To add a case, paste an item into a new `.txt` file and run
   `./scripts/test.sh --update-snapshots` (`-UpdateSnapshots` in PowerShell), then read the new or changed
-  `.request.json` files in the git diff. A change to parsing or to the query shows up there without opening the game.
-- **Parser tests** for affixes (English and French), corruption, category picker, unidentified tier, overrides.
+  `.request.json` files in the git diff. A change to parsing or to the default query shows up there without opening
+  the game. The snapshots hold the filters as they are when the price check opens, so filters that start unchecked
+  (open affixes, unidentified tier) are listed but not in the request JSON.
+- **Parser tests** for affixes (English and French), corruption, category picker, unidentified tier, overrides. These
+  check the request for the open affix modes (`weight2`) and the unidentified tier filter once checked.
 - **Component tests** (bUnit, `tests/Sidekick.Modules.Tests`) for the open affix filter and the stat filter chip.
 - **Handler tests**: the advanced copy setting drives `Copy(withAlt:)`; the Alt+M default is skipped when it clashes
   with another keybind.

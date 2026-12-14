@@ -108,11 +108,11 @@ public static class PoeDbModifierPages
 
         if (itemClass == ItemClass.Shield)
         {
-            // Tower shields are armour only or armour/evasion (targes); armour/energy shield bases are crest shields.
+            // poe2db has one page per shield type: armour bases are tower shields, armour/evasion targes, armour/energy shield crest shields.
             return GetAttributes(item) switch
             {
-                "str" => "Tower_Shields_str" + ModifiersAnchor,
-                "str_dex" => "Tower_Shields_str_dex" + ModifiersAnchor,
+                "str" => "Tower_Shields" + ModifiersAnchor,
+                "str_dex" => "Targes" + ModifiersAnchor,
                 "str_int" => "Crest_Shields" + ModifiersAnchor,
                 _ => null,
             };

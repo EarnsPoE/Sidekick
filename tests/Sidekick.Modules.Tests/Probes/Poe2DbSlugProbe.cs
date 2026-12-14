@@ -15,7 +15,7 @@ public class Poe2DbSlugProbe(ITestOutputHelper output)
         var slugs = PoeDbModifierPages.ClassSlugs.Values
             .Concat(PoeDbModifierPages.ArmourSlugs.Values.SelectMany(x => x.Attributes.Select(a => $"{x.Prefix}_{a}")))
             .Concat(PoeDbModifierPages.BaseSlugs)
-            .Concat(["Tower_Shields_str", "Tower_Shields_str_dex", "Crest_Shields", "Waystones_low_tier", "Waystones_mid_tier", "Waystones_top_tier"])
+            .Concat(["Tower_Shields", "Targes", "Crest_Shields", "Waystones_low_tier", "Waystones_mid_tier", "Waystones_top_tier"])
             .Distinct()
             .ToList();
 
