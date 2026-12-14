@@ -29,7 +29,7 @@ public class CorruptionParsing(Poe2EnglishFixture fixture)
     [Fact]
     public async Task UncorruptedItemsDontCheckStats()
     {
-        var item = fixture.Parser.ParseItem(Fixture.Replace("--------\nCorrupted", string.Empty).TrimEnd());
+        var item = fixture.Parser.ParseItem(Fixture.ReplaceLineEndings("\n").Replace("--------\nCorrupted", string.Empty).TrimEnd());
 
         Assert.False(item.Properties.Corrupted);
         var filters = (await fixture.GetStatFilters(item)).OfType<StatFilter>().ToList();
