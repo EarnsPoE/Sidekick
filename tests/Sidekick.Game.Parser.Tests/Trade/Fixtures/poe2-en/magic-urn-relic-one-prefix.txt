@@ -1,0 +1,10 @@
+Item Class: Relics
+Rarity: Magic
+Revitalising Urn Relic
+--------
+Item Level: 22
+--------
+{ Prefix Modifier "Revitalising" (Tier: 1) }
+9(7-10)% increased Honour restored
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas

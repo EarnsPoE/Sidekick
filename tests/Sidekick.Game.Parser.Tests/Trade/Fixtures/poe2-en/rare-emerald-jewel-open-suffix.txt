@@ -1,0 +1,15 @@
+Item Class: Jewels
+Rarity: Rare
+Brood Creed
+Emerald
+--------
+Item Level: 72
+--------
+{ Prefix Modifier "Fletcher's" (Tier: 1) — Damage, Attack }
+9(9-12)% increased Damage with Bows
+{ Prefix Modifier "Archer's" (Tier: 1) — Damage }
+8(8-12)% increased Projectile Damage
+{ Suffix Modifier "of Shocking" (Tier: 1) — Elemental, Lightning, Ailment }
+14(12-18)% increased chance to Shock
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.

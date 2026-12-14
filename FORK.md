@@ -78,4 +78,8 @@ These depend on text or behaviour the tests cannot see. Each one has a fallback 
 3. **Unidentified tier text.** Copy an unidentified item that shows a tier and check that the "Unidentified tier"
    filter appears with the right number.
 4. **Waystone tiers on poe2db** (Alt+M on tiers 1–5, 6–10, 11+).
-5. **Jewels, charms and relics** have no open affix filter yet, because their affix limits are not confirmed.
+5. **Open affix limits by base.** `ItemAffixLimits` holds the per-side limits: equipment and waystones 1/3
+   (magic/rare), jewels and tablets 1/2, flasks, charms and relics 1 (magic only), plus any "+# Prefix (Suffix)
+   Modifier allowed" stat on the item. Rare tablets assume both atlas passives (4 mods). Check a rare jewel with 3
+   mods and a rare waystone with free slots show the right "Open" counts, and that the trade site's empty prefix
+   pseudo returns results for jewels and waystones.

@@ -1,0 +1,73 @@
+{
+  "filters": [
+    "[ ] ItemClassFilter: Item Class",
+    "[x] RarityFilter: Rarity",
+    "[ ] QualityFilter: Quality",
+    "[ ] ItemLevelFilter: Item Level",
+    "[ ] CorruptedFilter: Corrupted",
+    "[ ] TwiceCorruptedFilter: Twice Corrupted",
+    "[ ] SplitFilter: Split",
+    "[ ] FracturedFilter: Fractured",
+    "[ ] DesecratedFilter: Desecrated",
+    "[ ] SanctifiedFilter: Sanctified",
+    "[ ] MirroredFilter: Mirrored",
+    "[ ] UnidentifiedFilter: Unidentified",
+    "[x] StatFilter: 9% increased Honour restored (Sanctum, min 8)",
+    "[ ] OpenAffixFilter: Open Suffixes: 1",
+    "[ ] PlayerStatusFilter: Player Status",
+    "[ ] CurrencyFilter: Buyout Price"
+  ],
+  "request": {
+    "query": {
+      "status": {
+        "option": "securable"
+      },
+      "type": "Urn Relic",
+      "stats": [
+        {
+          "type": "and",
+          "filters": [
+            {
+              "id": "sanctum.stat_1583320325",
+              "value": {
+                "min": 8,
+                "disabled": false
+              }
+            }
+          ]
+        }
+      ],
+      "filters": {
+        "type_filters": {
+          "filters": {
+            "rarity": {
+              "option": "magic"
+            }
+          }
+        },
+        "misc_filters": {
+          "filters": {
+            "corrupted": {
+              "option": "false"
+            },
+            "split": {
+              "option": "false"
+            },
+            "desecrated": {
+              "option": "false"
+            },
+            "fractured_item": {
+              "option": "false"
+            },
+            "mirrored": {
+              "option": "false"
+            }
+          }
+        }
+      }
+    },
+    "sort": {
+      "price": "asc"
+    }
+  }
+}

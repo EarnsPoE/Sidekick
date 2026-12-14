@@ -1,5 +1,6 @@
 using Sidekick.Game.Parser.Filters.Definitions;
 using Sidekick.Game.Parser.Items;
+using Sidekick.Game.Parser.Tests.Trade;
 using Sidekick.Game.Parser.Trade.Requests;
 using Sidekick.Game.Parser.Trade.Requests.Filters;
 using Xunit;
@@ -122,6 +123,56 @@ Item Level: 20
         Assert.Equal(1, suffix.Empty);
         Assert.Equal("Open Suffixes: 1", suffix.Text);
         Assert.False(suffix.Checked);
+    }
+
+    private const string RareJewelPrefixAllowed = """
+Item Class: Jewels
+Rarity: Rare
+Brood Creed
+Emerald
+--------
+Item Level: 72
+--------
+{ Prefix Modifier "Fletcher's" (Tier: 1) — Damage, Attack }
+9(9-12)% increased Damage with Bows
+{ Prefix Modifier "Archer's" (Tier: 1) — Damage }
+8(8-12)% increased Projectile Damage
+{ Suffix Modifier "of Shocking" (Tier: 1) — Elemental, Lightning, Ailment }
+14(12-18)% increased chance to Shock
+{ Suffix Modifier "of Expansion" }
++1 Prefix Modifier allowed
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+""";
+
+    [Fact]
+    public async Task RareJewelHasTwoSlotsPerSide()
+    {
+        var item = fixture.Parser.ParseItem(TradeRequestSnapshot.ReadFixture("poe2-en", "rare-emerald-jewel-open-suffix"));
+
+        Assert.NotNull(item.Properties.Affixes);
+        Assert.Equal(2, item.Properties.Affixes.Prefixes);
+        Assert.Equal(1, item.Properties.Affixes.Suffixes);
+
+        var suffix = Assert.Single(await GetOpenAffixFilters(item));
+        Assert.Equal(ModGeneration.Suffix, suffix.Side);
+        Assert.Equal(1, suffix.Empty);
+    }
+
+    [Fact]
+    public async Task ModifierAllowedStatRaisesTheLimit()
+    {
+        var item = fixture.Parser.ParseItem(RareJewelPrefixAllowed);
+
+        Assert.NotNull(item.Properties.Affixes);
+        Assert.Equal(2, item.Properties.Affixes.Prefixes);
+        Assert.Equal(2, item.Properties.Affixes.Suffixes);
+        Assert.Equal(3, ItemAffixLimits.GetMaximum(item, ModGeneration.Prefix));
+        Assert.Equal(2, ItemAffixLimits.GetMaximum(item, ModGeneration.Suffix));
+
+        var prefix = Assert.Single(await GetOpenAffixFilters(item));
+        Assert.Equal(ModGeneration.Prefix, prefix.Side);
+        Assert.Equal(1, prefix.Empty);
     }
 
     [Fact]

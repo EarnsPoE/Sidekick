@@ -20,9 +20,6 @@ public class OpenAffixFilterFactory(IStringLocalizer<PoeResources> resources)
         if (affixes == null) return [];
         if (item.Properties.Unidentified || item.Properties.Corrupted || item.Properties.Mirrored) return [];
 
-        var maximum = ItemAffixLimits.GetMaximum(item.Game, item.ItemClass?.Type ?? default, item.Properties.Rarity);
-        if (maximum == null) return [];
-
         var result = new List<TradeFilter>();
         Add(ModGeneration.Prefix, count => resources.OpenAffix_Prefixes(count));
         Add(ModGeneration.Suffix, count => resources.OpenAffix_Suffixes(count));
@@ -30,6 +27,9 @@ public class OpenAffixFilterFactory(IStringLocalizer<PoeResources> resources)
 
         void Add(ModGeneration side, Func<int, string> getText)
         {
+            var maximum = ItemAffixLimits.GetMaximum(item, side);
+            if (maximum == null) return;
+
             var empty = Math.Max(0, maximum.Value - affixes.GetCount(side));
             var unrevealed = affixes.GetUnrevealedCount(side);
             if (empty == 0 && unrevealed == 0) return;
