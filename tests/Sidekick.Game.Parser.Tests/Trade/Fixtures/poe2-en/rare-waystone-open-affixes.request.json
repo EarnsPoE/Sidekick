@@ -1,0 +1,69 @@
+{
+  "filters": [
+    "[ ] ItemClassFilter: Item Class",
+    "[ ] RarityFilter: Rarity",
+    "[ ] QualityFilter: Quality",
+    "[x] MapTierFilter: Waystone Tier",
+    "[ ] RevivesAvailableFilter: Revives Available",
+    "[ ] MonsterPackSizeFilter: Pack Size",
+    "[ ] ItemRarityFilter: Item Rarity",
+    "[ ] WaystoneDropChanceFilter: Waystone Drop Chance",
+    "[ ] ItemLevelFilter: Item Level",
+    "[ ] CorruptedFilter: Corrupted",
+    "[ ] TwiceCorruptedFilter: Twice Corrupted",
+    "[ ] SplitFilter: Split",
+    "[ ] FracturedFilter: Fractured",
+    "[ ] DesecratedFilter: Desecrated",
+    "[ ] SanctifiedFilter: Sanctified",
+    "[ ] MirroredFilter: Mirrored",
+    "[ ] UnidentifiedFilter: Unidentified",
+    "[ ] StatFilter: Monsters deal 16% of Damage as Extra Fire (Explicit, min 14)",
+    "[ ] StatFilter: Monsters have 40% increased Accuracy Rating (Explicit, min 36)",
+    "[ ] StatFilter: +31% Monster Elemental Resistances (Explicit, min 28)",
+    "[ ] OpenAffixFilter: Open Prefixes: 1",
+    "[ ] OpenAffixFilter: Open Suffixes: 2",
+    "[ ] PlayerStatusFilter: Player Status",
+    "[ ] CurrencyFilter: Buyout Price"
+  ],
+  "request": {
+    "query": {
+      "status": {
+        "option": "securable"
+      },
+      "type": "Waystone (Tier 15)",
+      "stats": [],
+      "filters": {
+        "misc_filters": {
+          "filters": {
+            "corrupted": {
+              "option": "false"
+            },
+            "split": {
+              "option": "false"
+            },
+            "desecrated": {
+              "option": "false"
+            },
+            "fractured_item": {
+              "option": "false"
+            },
+            "mirrored": {
+              "option": "false"
+            }
+          }
+        },
+        "map_filters": {
+          "filters": {
+            "map_tier": {
+              "min": 15,
+              "disabled": false
+            }
+          }
+        }
+      }
+    },
+    "sort": {
+      "price": "asc"
+    }
+  }
+}
