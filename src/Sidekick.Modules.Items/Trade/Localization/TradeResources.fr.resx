@@ -130,7 +130,7 @@
     <value>Min</value>
   </data>
   <data name="ForceCategoryHint" xml:space="preserve">
-      <value>Sélectionner cette case va limiter les recherches à cette catégorie. La désélectionner va permettre toutes les catégories dans les résultats (explicite, fracturé, etc.).</value>
+      <value>Cliquez pour changer la catégorie de modificateur recherchée pour cette stat. Explicite inclut aussi les modificateurs fracturés, profanés et artisanaux.</value>
   </data>
   <data name="Layout_Cards_Maximized" xml:space="preserve">
     <value>Résultats détaillés</value>

@@ -1,0 +1,72 @@
+{
+  "filters": [
+    "[ ] ItemClassFilter: Item Class",
+    "[ ] RarityFilter: Rarity",
+    "[ ] QualityFilter: Quality",
+    "[ ] ItemLevelFilter: Item Level",
+    "[ ] RequiresLevelFilter: Level",
+    "[ ] CorruptedFilter: Corrupted",
+    "[ ] TwiceCorruptedFilter: Twice Corrupted",
+    "[ ] SplitFilter: Split",
+    "[ ] FracturedFilter: Fractured",
+    "[ ] DesecratedFilter: Desecrated",
+    "[ ] SanctifiedFilter: Sanctified",
+    "[ ] MirroredFilter: Mirrored",
+    "[ ] UnidentifiedFilter: Unidentified",
+    "[x] StatFilter: 30% increased Mana Regeneration Rate (Enchant, min 27)",
+    "[ ] StatFilter: +25% to Cold Resistance (Implicit, min 22)",
+    "[ ] StatFilter: +15 to maximum Life (Explicit, min 14)",
+    "[ ] StatFilter: +12 to Dexterity (Explicit, min 11)",
+    "[ ] PseudoFilter: +12 total to Dexterity (pseudo, min 11)",
+    "[ ] PseudoFilter: +25% total Elemental Resistance (pseudo, min 22)",
+    "[ ] PseudoFilter: +15 total maximum Life (pseudo, min 14)",
+    "[ ] PlayerStatusFilter: Player Status",
+    "[ ] CurrencyFilter: Buyout Price"
+  ],
+  "request": {
+    "query": {
+      "status": {
+        "option": "securable"
+      },
+      "type": "Sapphire Ring",
+      "stats": [
+        {
+          "type": "and",
+          "filters": [
+            {
+              "id": "enchant.stat_789117908",
+              "value": {
+                "min": 27,
+                "disabled": false
+              }
+            }
+          ]
+        }
+      ],
+      "filters": {
+        "misc_filters": {
+          "filters": {
+            "corrupted": {
+              "option": "true"
+            },
+            "split": {
+              "option": "false"
+            },
+            "desecrated": {
+              "option": "false"
+            },
+            "fractured_item": {
+              "option": "false"
+            },
+            "mirrored": {
+              "option": "false"
+            }
+          }
+        }
+      }
+    },
+    "sort": {
+      "price": "asc"
+    }
+  }
+}

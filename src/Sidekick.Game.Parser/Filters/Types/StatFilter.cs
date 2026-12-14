@@ -39,6 +39,25 @@ public sealed class StatFilter : TradeFilter, INormalizableFilter
 
         if (game == GameType.Poe2)
         {
+            // A corruption enhancement is what sets a corrupted item apart, so it is searched by default, as in APT.
+            preferences.Rules.Add(new AutoSelectRule()
+            {
+                Checked = true,
+                Conditions =
+                [
+                    new AutoSelectCondition()
+                    {
+                        Type = AutoSelectConditionType.Corrupted,
+                        Comparison = AutoSelectComparisonType.True,
+                    },
+                    new AutoSelectCondition()
+                    {
+                        Type = AutoSelectConditionType.CorruptionStat,
+                        Comparison = AutoSelectComparisonType.True,
+                    },
+                ],
+            });
+
             preferences.Rules.Add(new AutoSelectRule()
             {
                 Checked = true,
@@ -67,6 +86,59 @@ public sealed class StatFilter : TradeFilter, INormalizableFilter
         Text = stat.Text;
 
         DefaultAutoSelect = GetDefault(game);
+
+        AvailableCategories = GetAvailableCategories(stat);
+        SearchCategory = DefaultSearchCategory;
+    }
+
+    /// <summary>
+    /// The categories this stat can be searched in, from the trade ids of its definitions. The trade data merges
+    /// definitions with the same text, so one stat often has explicit, implicit, fractured, crafted... ids.
+    /// </summary>
+    public IReadOnlyList<StatCategory> AvailableCategories { get; }
+
+    /// <summary>
+    /// The category the trade search narrows the stat to. Explicit also matches fractured, desecrated and crafted
+    /// modifiers on the trade site, so it is the default for those.
+    /// </summary>
+    public StatCategory SearchCategory { get; set; }
+
+    /// <summary>
+    /// The category searched unless an auto-select rule or the user picks another.
+    /// </summary>
+    public StatCategory DefaultSearchCategory => Stat.Category.HasExplicitStat() ? StatCategory.Explicit : Stat.Category;
+
+    /// <summary>
+    /// Whether the user can pick between categories.
+    /// </summary>
+    public bool HasCategoryChoice => AvailableCategories.Count > 1;
+
+    /// <summary>
+    /// Moves to the next available category, for the category chip.
+    /// </summary>
+    public void CycleSearchCategory()
+    {
+        if (!HasCategoryChoice) return;
+
+        var index = AvailableCategories.ToList().IndexOf(SearchCategory);
+        SearchCategory = AvailableCategories[(index + 1) % AvailableCategories.Count];
+    }
+
+    private static List<StatCategory> GetAvailableCategories(Stat stat)
+    {
+        var categories = stat.Definitions
+            .Where(x => x.TradeIds != null)
+            .SelectMany(x => x.TradeIds!)
+            .Select(x => x.GetStatCategory())
+            .Where(x => x != StatCategory.Undefined)
+            .Distinct()
+            .ToList();
+
+        // The stat's own category first, then the rest in a stable order, so the chip starts from what the item shows.
+        return categories
+            .OrderBy(x => x == stat.Category ? 0 : 1)
+            .ThenBy(x => x)
+            .ToList();
     }
 
     public override async Task<AutoSelectResult?> Initialize(Item item, ISettingsService settingsService)
@@ -80,14 +152,12 @@ public sealed class StatFilter : TradeFilter, INormalizableFilter
             if (result.FillMaxRange) Max = ((INormalizableFilter)this).NormalizeMaxValue(result.NormalizeBy);
         }
 
-        if (result.SelectCategory) UsePrimaryCategory = true;
+        SearchCategory = result.SelectCategory ? Stat.Category : DefaultSearchCategory;
 
         return result;
     }
 
     public Stat Stat { get; init; }
-
-    public bool UsePrimaryCategory { get; set; }
 
     public double? Min { get; set; }
 
@@ -116,11 +186,7 @@ public sealed class StatFilter : TradeFilter, INormalizableFilter
 
         if (stats.Count > 1)
         {
-            var categoryString = Stat.Category.GetValueAttribute();
-            if (!UsePrimaryCategory && Stat.Category.HasExplicitStat())
-            {
-                categoryString = StatCategory.Explicit.GetValueAttribute();
-            }
+            var categoryString = SearchCategory.GetValueAttribute();
 
             if (stats.Any(x => x.TradeStatId.StartsWith(categoryString)))
             {

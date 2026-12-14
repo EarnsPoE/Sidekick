@@ -29,14 +29,14 @@
     <OilAnointment Filter="Filter"/>
 
     <div class="flex flex-col items-end justify-between gap-0.5">
-        @if (Filter.Checked && Filter.Stat.Category.HasExplicitStat())
+        @if (Filter is { Checked: true, HasCategoryChoice: true })
         {
-            <Tooltip Text="@Resources.ForceCategoryHint" Placement="TooltipPlacement.Right">
-                <ItemStatCategoryChip Category="Filter.Stat.Category"
-                                      Checked="Filter.UsePrimaryCategory"
-                                      ShowCheckbox="true"
-                                      OnClick="() => Filter.UsePrimaryCategory = !Filter.UsePrimaryCategory"/>
-            </Tooltip>
+            <div class="@CategoryChipClass">
+                <Tooltip Text="@Resources.ForceCategoryHint" Placement="TooltipPlacement.Right">
+                    <ItemStatCategoryChip Category="Filter.SearchCategory"
+                                          OnClick="Filter.CycleSearchCategory"/>
+                </Tooltip>
+            </div>
         }
 
         @if (Filter is
@@ -58,6 +58,14 @@
 
     [Parameter]
     public required StatFilter Filter { get; set; }
+
+    /// <summary>
+    /// Most stats can be searched in several categories, so the chip only stays visible when the choice matters (a
+    /// fractured, desecrated or crafted stat, or a category the user changed); otherwise it shows on hover.
+    /// </summary>
+    private string CategoryChipClass => Filter.Stat.Category.HasExplicitStat() || Filter.SearchCategory != Filter.DefaultSearchCategory
+        ? string.Empty
+        : "invisible group-hover:visible";
 
     private void CheckedChanged(bool value)
     {

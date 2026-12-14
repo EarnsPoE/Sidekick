@@ -117,6 +117,7 @@ public class AutoSelectPreferences
             AutoSelectConditionType.AnyStat => string.Join('\n', item.Stats.Select(x => x.Text)),
             AutoSelectConditionType.Text => filter.Text,
             AutoSelectConditionType.StatCategory when filter is StatFilter statFilter => statFilter.Stat.Category,
+            AutoSelectConditionType.CorruptionStat when filter is StatFilter statFilter => statFilter.Stat.IsCorruption,
             AutoSelectConditionType.SocketCount => item.Properties.Sockets?.Count ?? 0,
             AutoSelectConditionType.SocketLink => item.Properties.GetMaximumNumberOfLinks(),
             AutoSelectConditionType.Value when filter is DoublePropertyFilter doubleFilter => doubleFilter.Value,
