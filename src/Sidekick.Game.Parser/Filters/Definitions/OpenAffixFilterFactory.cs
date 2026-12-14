@@ -34,9 +34,8 @@ public class OpenAffixFilterFactory(IStringLocalizer<PoeResources> resources)
             var unrevealed = affixes.GetUnrevealedCount(side);
             if (empty == 0 && unrevealed == 0) return;
 
-            result.Add(new OpenAffixFilter(side, empty, unrevealed)
+            result.Add(new OpenAffixFilter(side, empty, unrevealed, getText)
             {
-                Text = getText(empty),
                 AutoSelectSettingKey = $"Trade_Filter_OpenAffix_{item.Game.GetValueAttribute()}_{side}",
             });
         }

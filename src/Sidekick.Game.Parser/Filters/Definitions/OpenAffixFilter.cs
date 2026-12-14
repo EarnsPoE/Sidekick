@@ -32,14 +32,33 @@ public sealed class OpenAffixFilter : TradeFilter, INormalizableFilter
     /// <summary>
     /// Creates the filter for one side of the item.
     /// </summary>
-    public OpenAffixFilter(ModGeneration side, int empty, int unrevealed)
+    /// <param name="side">Prefixes or suffixes.</param>
+    /// <param name="empty">Free slots of this side.</param>
+    /// <param name="unrevealed">Slots of this side taken by unrevealed modifiers.</param>
+    /// <param name="getText">Builds the label from the count in the current mode, so the label follows the mode.</param>
+    public OpenAffixFilter(ModGeneration side, int empty, int unrevealed, Func<int, string> getText)
     {
         Side = side;
         Empty = empty;
         Unrevealed = unrevealed;
-        Min = empty;
+        this.getText = getText;
         DefaultAutoSelect = AutoSelectPreferences.Create(false);
+        Mode = DefaultMode;
+        Text = getText(Count);
     }
+
+    /// <summary>
+    /// The label for the current mode. Text keeps the label of the default mode, since it can only be set once.
+    /// </summary>
+    public string Label => getText(Count);
+
+    private readonly Func<int, string> getText;
+
+    /// <summary>
+    /// A side whose only open slots are unrevealed would search for "at least 0 empty" in the empty mode, which
+    /// matches everything, so it starts in the mode that counts them.
+    /// </summary>
+    public OpenAffixMode DefaultMode => Empty == 0 && Unrevealed > 0 ? OpenAffixMode.EmptyOrUnrevealed : OpenAffixMode.Empty;
 
     /// <summary>
     /// Whether the filter is about prefixes or suffixes.
@@ -96,7 +115,7 @@ public sealed class OpenAffixFilter : TradeFilter, INormalizableFilter
     public override async Task<AutoSelectResult?> Initialize(Item item, ISettingsService settingsService)
     {
         var result = await base.Initialize(item, settingsService);
-        Mode = OpenAffixMode.Empty;
+        Mode = DefaultMode;
         return result;
     }
 

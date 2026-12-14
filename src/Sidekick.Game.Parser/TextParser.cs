@@ -192,7 +192,13 @@ public class TextParser
 
                 if (line.Category != StatCategory.Undefined)
                 {
+                    // A tagged line keeps its tag's category, but still belongs to the header above it, so it counts as a
+                    // stat line of that header (otherwise the header would look unrevealed) and takes its side.
                     line.Text = ParanthesesCategory.Replace(line.Text, string.Empty);
+                    headerStatLines++;
+                    if (UnrevealedLine.IsMatch(line.Text)) headerUnrevealed = true;
+                    line.Generation = currentGeneration;
+                    line.IsCorruption = currentIsCorruption;
                     continue;
                 }
 

@@ -21,9 +21,8 @@ public class OpenAffixFilterComponentTests : TestContext
         ComponentFactories.AddStub<Tooltip>(parameters => parameters.Get(x => x.ChildContent) ?? (_ => {}));
     }
 
-    private static OpenAffixFilter CreateFilter(bool isChecked) => new(ModGeneration.Suffix, empty: 1, unrevealed: 1)
+    private static OpenAffixFilter CreateFilter(bool isChecked) => new(ModGeneration.Suffix, empty: 1, unrevealed: 1, count => $"Open Suffixes: {count}")
     {
-        Text = "Open Suffixes: 1",
         Checked = isChecked,
     };
 
@@ -53,5 +52,6 @@ public class OpenAffixFilterComponentTests : TestContext
         Assert.Equal(OpenAffixMode.EmptyOrUnrevealed, filter.Mode);
         Assert.Equal(2, filter.Min);
         Assert.Contains(">Empty or unrevealed</span>", component.Markup);
+        Assert.Contains("Open Suffixes: 2", component.Markup);
     }
 }

@@ -54,6 +54,23 @@ Item Level: 81
         Assert.Equal(expected, PoeDbModifierPages.GetPath(item));
     }
 
+    [Theory]
+    [InlineData("Splintered Tower Shield", "Tower_Shields#ModifiersCalc")]
+    [InlineData("Hardwood Targe", "Targes#ModifiersCalc")]
+    [InlineData("Blazon Crest Shield", "Crest_Shields#ModifiersCalc")]
+    public void ShieldPagesFollowTheShieldType(string baseType, string expected)
+    {
+        var item = parser.Parser.ParseItem($"""
+Item Class: Shields
+Rarity: Magic
+{baseType}
+--------
+Item Level: 81
+""");
+
+        Assert.Equal(expected, PoeDbModifierPages.GetPath(item));
+    }
+
     [Fact]
     public void EveryClassSlugIsDistinct()
     {

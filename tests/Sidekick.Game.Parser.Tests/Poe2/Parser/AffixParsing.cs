@@ -174,6 +174,30 @@ Item Level: 20
     }
 
     [Fact]
+    public void TaggedLinesUnderAHeaderCountAsItsStatLines()
+    {
+        var item = fixture.Parser.ParseItem(MagicRing.Replace("+15(10-19) to maximum Life", "+15(10-19) to maximum Life (fractured)"));
+
+        Assert.NotNull(item.Properties.Affixes);
+        Assert.Equal(1, item.Properties.Affixes.Prefixes);
+        Assert.Equal(0, item.Properties.Affixes.UnrevealedPrefixes);
+        Assert.Contains(item.Stats, x => x.Generation == ModGeneration.Prefix && x.Text == "+15 to maximum Life");
+    }
+
+    [Fact]
+    public void OnlyUnrevealedSlotsStartInTheModeThatCountsThem()
+    {
+        var filter = new OpenAffixFilter(ModGeneration.Prefix, empty: 0, unrevealed: 1, count => $"Open Prefixes: {count}");
+
+        Assert.Equal(OpenAffixMode.EmptyOrUnrevealed, filter.Mode);
+        Assert.Equal(1, filter.Min);
+        Assert.Equal("Open Prefixes: 1", filter.Text);
+
+        filter.Mode = OpenAffixMode.Empty;
+        Assert.Equal("Open Prefixes: 0", filter.Label);
+    }
+
+    [Fact]
     public async Task CorruptedItemsHaveNoOpenAffixFilters()
     {
         var item = fixture.Parser.ParseItem(CorruptedMagicRing);
