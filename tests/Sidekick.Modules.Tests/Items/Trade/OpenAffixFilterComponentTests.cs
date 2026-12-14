@@ -8,7 +8,7 @@ using Sidekick.Modules.Items.Trade.Filters;
 using Sidekick.Modules.Items.Trade.Filters.Settings;
 using Sidekick.Modules.Items.Trade.Filters.Types;
 using Xunit;
-namespace Sidekick.Modules.Items.Tests.Trade;
+namespace Sidekick.Modules.Tests.Items.Trade;
 
 public class OpenAffixFilterComponentTests : TestContext
 {

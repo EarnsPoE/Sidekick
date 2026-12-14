@@ -6,7 +6,7 @@ using Sidekick.Common.Settings;
 using Sidekick.Common.Ui.Views;
 using Sidekick.Modules.Items.Keybinds;
 using Xunit;
-namespace Sidekick.Modules.Items.Tests.Keybinds;
+namespace Sidekick.Modules.Tests.Items;
 
 public class PriceCheckItemKeybindHandlerTests
 {

@@ -162,4 +162,7 @@
   <data name="Wiki_Preferred" xml:space="preserve">
     <value>Wiki de préférence</value>
   </data>
+  <data name="Key_OpenPoeDbModifiers" xml:space="preserve">
+      <value>Ouvrir les modificateurs de la classe d'objet sur poe2db</value>
+  </data>
 </root>

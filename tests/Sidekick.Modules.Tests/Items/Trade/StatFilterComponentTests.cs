@@ -10,7 +10,7 @@ using Sidekick.Modules.Items.Trade.Filters;
 using Sidekick.Modules.Items.Trade.Filters.Settings;
 using Sidekick.Modules.Items.Trade.Filters.Types;
 using Xunit;
-namespace Sidekick.Modules.Items.Tests.Trade;
+namespace Sidekick.Modules.Tests.Items.Trade;
 
 /// <summary>
 /// The category chip of a stat filter cycles through the categories the stat can be searched in.

@@ -22,6 +22,11 @@ public static class SettingKeys
     public const string KeyOpenWiki = nameof(KeyOpenWiki);
     public const string KeyOpenInCraftOfExile = nameof(KeyOpenInCraftOfExile);
 
+    /// <summary>
+    /// Opens the poe2db modifier page of the hovered item's class.
+    /// </summary>
+    public const string KeyOpenPoeDbModifiers = nameof(KeyOpenPoeDbModifiers);
+
     public const string MouseWheelNavigateStash = nameof(MouseWheelNavigateStash);
     public const string MouseWheelNavigateStashReverse = nameof(MouseWheelNavigateStashReverse);
 
