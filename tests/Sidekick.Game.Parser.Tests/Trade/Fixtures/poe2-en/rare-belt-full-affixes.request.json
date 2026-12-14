@@ -1,0 +1,62 @@
+{
+  "filters": [
+    "[ ] ItemClassFilter: Item Class",
+    "[ ] RarityFilter: Rarity",
+    "[ ] QualityFilter: Quality",
+    "[ ] ItemLevelFilter: Item Level",
+    "[ ] RequiresLevelFilter: Level",
+    "[ ] CorruptedFilter: Corrupted",
+    "[ ] TwiceCorruptedFilter: Twice Corrupted",
+    "[ ] SplitFilter: Split",
+    "[ ] FracturedFilter: Fractured",
+    "[ ] DesecratedFilter: Desecrated",
+    "[ ] SanctifiedFilter: Sanctified",
+    "[ ] MirroredFilter: Mirrored",
+    "[ ] UnidentifiedFilter: Unidentified",
+    "[ ] StatFilter: 20% of Flask Recovery applied Instantly (Implicit, min 18)",
+    "[ ] StatFilter: Has 1 Charm Slot (Implicit, min 1)",
+    "[ ] StatFilter: Gain 9% of Maximum Mana as Armour (Desecrated, min 8)",
+    "[ ] StatFilter: 136 to 154 Physical Thorns damage (Explicit, min 130)",
+    "[ ] StatFilter: 22% increased Explicit Resistance Modifier magnitudes (Crafted, min 20)",
+    "[ ] StatFilter: +33% to Lightning Resistance (Explicit, min 30)",
+    "[ ] StatFilter: +29% to Fire Resistance (Explicit, min 26)",
+    "[ ] StatFilter: +13% to Chaos Resistance (Explicit, min 12)",
+    "[ ] PseudoFilter: +13% total to Chaos Resistance (pseudo, min 12)",
+    "[ ] PseudoFilter: +62% total Elemental Resistance (pseudo, min 56)",
+    "[ ] PlayerStatusFilter: Player Status",
+    "[ ] CurrencyFilter: Buyout Price"
+  ],
+  "request": {
+    "query": {
+      "status": {
+        "option": "securable"
+      },
+      "type": "Utility Belt",
+      "stats": [],
+      "filters": {
+        "misc_filters": {
+          "filters": {
+            "corrupted": {
+              "option": "false"
+            },
+            "split": {
+              "option": "false"
+            },
+            "desecrated": {
+              "option": "true"
+            },
+            "fractured_item": {
+              "option": "false"
+            },
+            "mirrored": {
+              "option": "false"
+            }
+          }
+        }
+      }
+    },
+    "sort": {
+      "price": "asc"
+    }
+  }
+}

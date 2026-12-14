@@ -101,6 +101,10 @@
       <BuildType Solution="Linux-Debug|Any CPU" Project="Debug" />
       <BuildType Solution="Linux-Release|Any CPU" Project="Debug" />
     </Project>
+    <Project Path="tests/Sidekick.Modules.Items.Tests/Sidekick.Modules.Items.Tests.csproj">
+      <BuildType Solution="Linux-Debug|Any CPU" Project="Debug" />
+      <BuildType Solution="Linux-Release|Any CPU" Project="Debug" />
+    </Project>
   </Folder>
   <Folder Name="/_Configuration/">
     <File Path=".editorconfig" />

@@ -1,0 +1,72 @@
+{
+  "filters": [
+    "[ ] ItemClassFilter: Item Class",
+    "[ ] RarityFilter: Rarity",
+    "[ ] QualityFilter: Quality",
+    "[ ] EnergyShieldFilter: Energy Shield",
+    "[ ] RunicWardFilter: Runic Ward",
+    "[x] ItemLevelFilter: Item Level",
+    "[ ] Poe2SocketCountFilter: Sockets",
+    "[ ] RequiresLevelFilter: Level",
+    "[ ] RequiresIntelligenceFilter: Intelligence",
+    "[ ] CorruptedFilter: Corrupted",
+    "[ ] TwiceCorruptedFilter: Twice Corrupted",
+    "[ ] SplitFilter: Split",
+    "[ ] FracturedFilter: Fractured",
+    "[ ] DesecratedFilter: Desecrated",
+    "[ ] SanctifiedFilter: Sanctified",
+    "[ ] MirroredFilter: Mirrored",
+    "[ ] UnidentifiedFilter: Unidentified",
+    "[ ] StatFilter: 18% increased Armour, Evasion and Energy Shield (Rune, min 16)",
+    "[ ] StatFilter: 30% increased Movement Speed (Explicit, min 27)",
+    "[ ] StatFilter: 91% increased Energy Shield (Explicit, min 82)",
+    "[ ] StatFilter: +47 to maximum Energy Shield (Desecrated, min 42)",
+    "[ ] StatFilter: +42% to Fire Resistance (Explicit, min 38)",
+    "[ ] StatFilter: +21% to Lightning Resistance (Explicit, min 19)",
+    "[ ] StatFilter: +11 to Spirit (Crafted, min 10)",
+    "[ ] PseudoFilter: +63% total Elemental Resistance (pseudo, min 57)",
+    "[ ] PlayerStatusFilter: Player Status",
+    "[ ] CurrencyFilter: Buyout Price"
+  ],
+  "request": {
+    "query": {
+      "status": {
+        "option": "securable"
+      },
+      "type": "Runeforged Sekhema Sandals",
+      "stats": [],
+      "filters": {
+        "type_filters": {
+          "filters": {
+            "ilvl": {
+              "min": 82,
+              "disabled": false
+            }
+          }
+        },
+        "misc_filters": {
+          "filters": {
+            "corrupted": {
+              "option": "false"
+            },
+            "split": {
+              "option": "false"
+            },
+            "desecrated": {
+              "option": "true"
+            },
+            "fractured_item": {
+              "option": "false"
+            },
+            "mirrored": {
+              "option": "false"
+            }
+          }
+        }
+      }
+    },
+    "sort": {
+      "price": "asc"
+    }
+  }
+}

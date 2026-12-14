@@ -36,6 +36,12 @@ public static class SettingKeys
     public const string PriceCheckPredictionEnabled = nameof(PriceCheckPredictionEnabled);
     public const string PriceCheckCompactMode = nameof(PriceCheckCompactMode);
 
+    /// <summary>
+    /// Whether the price check copies the item with Ctrl+Alt+C, which adds the prefix/suffix and corruption headers the
+    /// open affix and corruption filters need.
+    /// </summary>
+    public const string PriceCheckAdvancedCopy = nameof(PriceCheckAdvancedCopy);
+
     public const string SaveWindowPositions = nameof(SaveWindowPositions);
 
     public const string WealthItemTotalMinimum = nameof(WealthItemTotalMinimum);

@@ -66,7 +66,8 @@ public class PriceCheckItemKeybindHandler
             }
         }
 
-        var text = await clipboardProvider.Copy();
+        var advancedCopy = await settingsService.GetBoolAsync(SettingKeys.PriceCheckAdvancedCopy);
+        var text = await clipboardProvider.Copy(withAlt: advancedCopy);
         if (text == null)
         {
             // Copy failures on Linux usually come from the setup (like KDE's Remote Control permission), so the page explains them.

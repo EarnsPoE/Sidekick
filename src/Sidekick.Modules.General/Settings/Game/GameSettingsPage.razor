@@ -30,6 +30,9 @@
                     <SettingKeybindEditor SettingKey="@SettingKeys.KeyOpenPriceCheck"
                                           Label="@SettingResources.Key_OpenItem"/>
                     <SettingKeybindEditor SettingKey="@SettingKeys.KeyClose" Label="@Resources.Key_Close"/>
+                    <SettingCheckboxEditor SettingKey="@SettingKeys.PriceCheckAdvancedCopy"
+                                           Label="@SettingResources.ItemOverlay_AdvancedCopy"
+                                           Tooltip="@SettingResources.ItemOverlay_AdvancedCopy_Tooltip"/>
                 }
 
                 @if (SidekickFlags.PoePricesEnabled)
@@ -96,6 +99,7 @@
     [
         SettingKeys.KeyOpenPriceCheck,
         SettingKeys.PriceCheckPredictionEnabled,
+        SettingKeys.PriceCheckAdvancedCopy,
         SettingKeys.KeyOpenWiki,
         SettingKeys.PreferredWiki,
         SettingKeys.MouseWheelNavigateStash,

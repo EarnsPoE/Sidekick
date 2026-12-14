@@ -6,6 +6,7 @@ using Moq;
 using Sidekick.Apis.Common;
 using Sidekick.Game.Parser.Tests.Mocks;
 using Sidekick.Apis.Poe.Trade;
+using Sidekick.Apis.Poe.Trade.Filters;
 using Sidekick.Apis.PoeNinja;
 using Sidekick.Apis.PoeWiki;
 using Sidekick.Common;
@@ -111,6 +112,19 @@ public abstract class ParserFixture : IAsyncLifetime
             logger.LogInformation($"[Initialization] Initializing {service.GetType().FullName}");
             await service.Initialize();
         }
+    }
+
+    /// <summary>
+    /// Gets every filter the price check overlay shows for the item, in the same order and with the same defaults.
+    /// </summary>
+    public async Task<List<TradeFilter>> GetAllTradeFilters(Item item)
+    {
+        var filters = new List<TradeFilter>();
+        filters.AddRange(await PropertyParser.GetFilters(item));
+        filters.AddRange(await StatParser.GetFilters(item));
+        filters.AddRange(await TestContext.Services.GetRequiredService<PseudoParser>().GetFilters(item));
+        filters.AddRange(await TestContext.Services.GetRequiredService<TradeFilterParser>().GetFilters(item));
+        return filters;
     }
 
     public async Task<List<TradeFilter>> GetPropertyFilters(Item item)
