@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Sidekick.Common;
 using Sidekick.Common.Exceptions;
 using Velopack;
 namespace Sidekick.Modules.Updater;
@@ -12,7 +13,7 @@ public class AutoUpdater : IAutoUpdater
     public AutoUpdater(ILogger<AutoUpdater> logger)
     {
         this.logger = logger;
-        var source = new Velopack.Sources.GithubSource("https://github.com/Sidekick-Poe/Sidekick", null, true);
+        var source = new Velopack.Sources.GithubSource(SidekickRepository.Url, null, true);
         Manager = new UpdateManager(source);
     }
 
@@ -25,7 +26,7 @@ public class AutoUpdater : IAutoUpdater
         catch (Exception e)
         {
             logger.LogError(e, "[AutoUpdater] Error while checking if UpdateManager is installed.");
-            throw new SidekickException("Could not check for updates", "Visit the website or the GitHub page to check manually.", "https://sidekick-poe.github.io/", "https://github.com/Sidekick-Poe/Sidekick/releases")
+            throw new SidekickException("Could not check for updates", "Visit the website or the GitHub page to check manually.", "https://sidekick-poe.github.io/", SidekickRepository.ReleasesUrl)
             {
                 IsCritical = false,
             };
@@ -56,7 +57,7 @@ public class AutoUpdater : IAutoUpdater
         catch (Exception e)
         {
             logger.LogError(e, "[AutoUpdater] Error while checking for updates.");
-            throw new SidekickException("Could not check for updates", "Visit the website or the GitHub page to check manually.", "https://sidekick-poe.github.io/", "https://github.com/Sidekick-Poe/Sidekick/releases")
+            throw new SidekickException("Could not check for updates", "Visit the website or the GitHub page to check manually.", "https://sidekick-poe.github.io/", SidekickRepository.ReleasesUrl)
             {
                 IsCritical = false,
             };
@@ -84,7 +85,7 @@ public class AutoUpdater : IAutoUpdater
         catch (Exception e)
         {
             logger.LogError(e, "[AutoUpdater] Error while updating and restarting.");
-            throw new SidekickException("Could not download the update automatically", "Visit the website or the GitHub page to download the latest version.", "https://sidekick-poe.github.io/", "https://github.com/Sidekick-Poe/Sidekick/releases")
+            throw new SidekickException("Could not download the update automatically", "Visit the website or the GitHub page to download the latest version.", "https://sidekick-poe.github.io/", SidekickRepository.ReleasesUrl)
             {
                 IsCritical = false,
             };

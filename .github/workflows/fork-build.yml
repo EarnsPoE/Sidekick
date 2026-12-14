@@ -1,0 +1,76 @@
+name: Fork build
+
+# Builds a testable Sidekick from this fork on every push to main or a claude/* branch, and on demand. The builds are
+# workflow artifacts, not releases, so nothing is published and no installed Sidekick updates to them. They are
+# portable (not installed through Velopack), so they never update themselves either.
+
+on:
+  push:
+    branches:
+      - main
+      - 'claude/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Git - Checkout
+        uses: actions/checkout@v7
+
+      - name: .NET - Setup
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.x
+
+      - name: .NET - Restore
+        run: dotnet restore
+
+      - name: .NET - Build
+        run: dotnet build --no-restore -c Release
+
+      - name: .NET - Test
+        run: dotnet test --no-build -c Release
+
+      - name: .NET - Publish (Windows)
+        run: dotnet publish src/Sidekick.Avalonia/Sidekick.Avalonia.csproj -c Release -r win-x64 -o ./Publish --self-contained true
+
+      - name: Upload - Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sidekick-fork-win-x64-${{ github.sha }}
+          path: Publish
+          retention-days: 30
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Git - Checkout
+        uses: actions/checkout@v7
+
+      - name: .NET - Setup
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.x
+
+      - name: .NET - Publish (Linux)
+        run: dotnet publish src/Sidekick.Avalonia/Sidekick.Avalonia.csproj -c Release -r linux-x64 -o ./Publish --self-contained true
+
+      - name: AppImage - Build
+        run: |
+          docker build --file scripts/appimage/Dockerfile --tag sidekick-appimage-builder:22.04 .
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/work" \
+            --workdir /work \
+            sidekick-appimage-builder:22.04 \
+            ./scripts/build-appimage.sh --publish-dir Publish --output artifacts/appimage/Sidekick-fork-linux-x64.AppImage
+
+      - name: Upload - Linux AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sidekick-fork-linux-x64-${{ github.sha }}
+          path: artifacts/appimage/Sidekick-fork-linux-x64.AppImage
+          retention-days: 30

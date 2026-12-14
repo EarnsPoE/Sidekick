@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.Versioning;
 using Microsoft.Extensions.Logging;
+using Sidekick.Common;
 
 namespace Sidekick.Common.Platform.Windows;
 
@@ -14,7 +15,7 @@ public class WindowsBrowserProvider(ILogger<WindowsBrowserProvider> logger) : IB
     public Uri SidekickWebsite => new("https://sidekick-poe.github.io/");
 
     /// <inheritdoc />
-    public Uri GitHubRepository => new("https://github.com/Sidekick-Poe/Sidekick");
+    public Uri GitHubRepository => new(SidekickRepository.Url);
 
     /// <inheritdoc />
     public Uri DiscordServer => new("https://discord.gg/R9HyCpV");
