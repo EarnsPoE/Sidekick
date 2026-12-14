@@ -1,0 +1,84 @@
+{
+  "filters": [
+    "[ ] ItemClassFilter: Item Class",
+    "[x] RarityFilter: Rarity",
+    "[ ] QualityFilter: Quality",
+    "[ ] ItemLevelFilter: Item Level",
+    "[ ] RequiresLevelFilter: Level",
+    "[ ] CorruptedFilter: Corrupted",
+    "[ ] TwiceCorruptedFilter: Twice Corrupted",
+    "[ ] SplitFilter: Split",
+    "[ ] FracturedFilter: Fractured",
+    "[ ] DesecratedFilter: Desecrated",
+    "[ ] SanctifiedFilter: Sanctified",
+    "[ ] MirroredFilter: Mirrored",
+    "[ ] UnidentifiedFilter: Unidentified",
+    "[x] StatFilter: +25% to Cold Resistance (Implicit, min 22)",
+    "[x] StatFilter: +15 to maximum Life (Explicit, min 14)",
+    "[ ] OpenAffixFilter: Open Suffixes: 1",
+    "[ ] PseudoFilter: +25% total Elemental Resistance (pseudo, min 22)",
+    "[ ] PseudoFilter: +15 total maximum Life (pseudo, min 14)",
+    "[ ] PlayerStatusFilter: Player Status",
+    "[ ] CurrencyFilter: Buyout Price"
+  ],
+  "request": {
+    "query": {
+      "status": {
+        "option": "securable"
+      },
+      "type": "Sapphire Ring",
+      "stats": [
+        {
+          "type": "and",
+          "filters": [
+            {
+              "id": "implicit.stat_4220027924",
+              "value": {
+                "min": 22,
+                "disabled": false
+              }
+            },
+            {
+              "id": "explicit.stat_3299347043",
+              "value": {
+                "min": 14,
+                "disabled": false
+              }
+            }
+          ]
+        }
+      ],
+      "filters": {
+        "type_filters": {
+          "filters": {
+            "rarity": {
+              "option": "magic"
+            }
+          }
+        },
+        "misc_filters": {
+          "filters": {
+            "corrupted": {
+              "option": "false"
+            },
+            "split": {
+              "option": "false"
+            },
+            "desecrated": {
+              "option": "false"
+            },
+            "fractured_item": {
+              "option": "false"
+            },
+            "mirrored": {
+              "option": "false"
+            }
+          }
+        }
+      }
+    },
+    "sort": {
+      "price": "asc"
+    }
+  }
+}

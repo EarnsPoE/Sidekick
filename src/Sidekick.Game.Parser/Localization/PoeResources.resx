@@ -146,4 +146,10 @@
   <data name="Unparsable_Mistakes" xml:space="preserve">
     <value>Sidekick can make mistakes, so let us know on Discord or GitHub.</value>
   </data>
+  <data name="OpenAffix_Prefixes" xml:space="preserve">
+      <value>Open Prefixes: {0}</value>
+  </data>
+  <data name="OpenAffix_Suffixes" xml:space="preserve">
+      <value>Open Suffixes: {0}</value>
+  </data>
 </root>

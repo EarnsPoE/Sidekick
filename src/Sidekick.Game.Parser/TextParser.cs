@@ -33,6 +33,14 @@ public class TextParser
     private string? Foulborn { get; set; }
     private string? Vestigial { get; set; }
     private string? UnscalableValue { get; set; }
+    private string? Prefix { get; set; }
+    private string? Suffix { get; set; }
+
+    /// <summary>
+    /// The game shows an unrevealed desecrated modifier without its stat. The exact wording is not confirmed yet, so
+    /// both the trade site's word (Unrevealed) and PoE1's (Veiled) are accepted; a header with no stat line counts too.
+    /// </summary>
+    private Regex UnrevealedLine { get; } = new(@"\b(Unrevealed|Veiled)\b", RegexOptions.IgnoreCase);
 
     public async Task Initialize()
     {
@@ -48,6 +56,8 @@ public class TextParser
         Foulborn = GetKeyword(gameTextProvider.Texts.ModDescriptionFoulborn);
         Vestigial = GetKeyword(gameTextProvider.Texts.ModDescriptionVestigial);
         UnscalableValue = GetKeyword(gameTextProvider.Texts.ModDescriptionUnscalableValue);
+        Prefix = GetGenerationKeyword(gameTextProvider.Texts.ModDescriptionPrefix);
+        Suffix = GetGenerationKeyword(gameTextProvider.Texts.ModDescriptionSuffix);
 
         return;
 
@@ -55,6 +65,18 @@ public class TextParser
         {
             if (string.IsNullOrEmpty(text)) return null;
             return text.Replace("#", "").Trim();
+        }
+
+        // The texts quote the modifier name, like 'Prefix Modifier "#"' or 'Préfixe : « # »', so only the words before
+        // the name can be looked for in a header.
+        string? GetGenerationKeyword(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return null;
+
+            var index = text.IndexOf('#');
+            var keyword = index >= 0 ? text[..index] : text;
+            keyword = keyword.TrimEnd().TrimEnd('"', '\'', '«', '「', '“', '„').TrimEnd();
+            return string.IsNullOrEmpty(keyword) ? null : keyword;
         }
     }
 
@@ -147,9 +169,16 @@ public class TextParser
 
     private void AppendCategoryFromAdvancedLines(OriginalText input)
     {
+        var affixes = new ItemAffixes();
+        var hasGenerationHeaders = false;
+
         foreach (var block in input.Blocks)
         {
             var currentCategory = StatCategory.Explicit;
+            var currentGeneration = ModGeneration.None;
+            var currentIsCorruption = false;
+            var headerStatLines = 0;
+            var headerUnrevealed = false;
 
             foreach (var line in block.Lines)
             {
@@ -169,6 +198,8 @@ public class TextParser
 
                 if (line.Text.StartsWith("{") && line.Text.EndsWith("}"))
                 {
+                    CountHeader();
+
                     if (RareOnly != null && line.Text.Contains(RareOnly)) currentCategory = StatCategory.RareOnly;
                     else if (Implicit != null && line.Text.Contains(Implicit)) currentCategory = StatCategory.Implicit;
                     else if (Vestigial != null && line.Text.Contains(Vestigial)) currentCategory = StatCategory.Implicit;
@@ -183,11 +214,57 @@ public class TextParser
                         else if (Game == GameType.Poe2) currentCategory = StatCategory.Enchant;
                     }
                     else currentCategory = StatCategory.Explicit;
+
+                    // Kept out of the category chain above: desecrated, fractured and crafted headers also name the side
+                    // ("Desecrated Prefix Modifier"), and on PoE2 "Corruption Enhancement" also matches "Enhancement".
+                    currentGeneration = GetGeneration(line.Text);
+                    currentIsCorruption = Corrupted != null && line.Text.Contains(Corrupted);
+                    headerStatLines = 0;
+                    headerUnrevealed = false;
+                    if (currentGeneration != ModGeneration.None) hasGenerationHeaders = true;
+                }
+                else if (!line.Text.StartsWith("("))
+                {
+                    headerStatLines++;
+                    if (UnrevealedLine.IsMatch(line.Text)) headerUnrevealed = true;
                 }
 
                 line.Category = currentCategory;
+                line.Generation = currentGeneration;
+                line.IsCorruption = currentIsCorruption;
+            }
+
+            CountHeader();
+            continue;
+
+            void CountHeader()
+            {
+                if (currentGeneration == ModGeneration.None) return;
+
+                var unrevealed = headerUnrevealed || headerStatLines == 0;
+                if (currentGeneration == ModGeneration.Prefix)
+                {
+                    affixes.Prefixes++;
+                    if (unrevealed) affixes.UnrevealedPrefixes++;
+                }
+                else
+                {
+                    affixes.Suffixes++;
+                    if (unrevealed) affixes.UnrevealedSuffixes++;
+                }
+
+                currentGeneration = ModGeneration.None;
             }
         }
+
+        if (hasGenerationHeaders) input.Affixes = affixes;
+    }
+
+    private ModGeneration GetGeneration(string header)
+    {
+        if (Prefix != null && header.Contains(Prefix, StringComparison.OrdinalIgnoreCase)) return ModGeneration.Prefix;
+        if (Suffix != null && header.Contains(Suffix, StringComparison.OrdinalIgnoreCase)) return ModGeneration.Suffix;
+        return ModGeneration.None;
     }
 
     private void RemoveAdvancedMetaLines(OriginalText input)

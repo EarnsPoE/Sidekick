@@ -20,10 +20,9 @@ public static class TradeRequestSnapshot
     /// The folder of the fixtures for a fixture set, found from this source file so the tests read the files in the
     /// repository rather than copies in the build output.
     /// </summary>
-    public static string GetFixtureFolder(string set, [CallerFilePath] string sourceFile = "")
-    {
-        return Path.Combine(Path.GetDirectoryName(sourceFile)!, "Fixtures", set);
-    }
+    public static string GetFixtureFolder(string set) => Path.Combine(GetSourceFolder(), "Fixtures", set);
+
+    private static string GetSourceFolder([CallerFilePath] string sourceFile = "") => Path.GetDirectoryName(sourceFile)!;
 
     /// <summary>
     /// Lists the fixture names of a set, for a theory's member data.

@@ -1,0 +1,54 @@
+@using Sidekick.Game.Parser.Filters.Definitions
+@using Sidekick.Game.Parser.Stats
+@using Sidekick.Modules.Items.Trade.Localization
+
+<FilterWrapper Filter="Filter">
+    <div class="grow">
+        <FormCheckbox Value="Filter.Checked"
+                      ValueChanged="CheckedChanged">
+            <ItemStatText Class="text-left"
+                          Category="StatCategory.Pseudo">@Filter.Text</ItemStatText>
+        </FormCheckbox>
+    </div>
+
+    <div class="flex flex-col items-end justify-between gap-0.5">
+        @if (Filter.Checked)
+        {
+            <Tooltip Text="@Resources.OpenAffix_ModeHint" Placement="TooltipPlacement.Right">
+                <ChipCustom Class="@ModeClass"
+                            OnClick="ToggleMode">
+                    <span class="leading-none" data-testid="open-affix-mode">@ModeText</span>
+                </ChipCustom>
+            </Tooltip>
+
+            <FilterRange Filter="Filter"
+                         @bind-Min="@Filter.Min"
+                         @bind-Max="@Filter.Max"/>
+        }
+    </div>
+</FilterWrapper>
+
+@inject IStringLocalizer<TradeResources> Resources
+
+@code {
+
+    [Parameter]
+    public required OpenAffixFilter Filter { get; set; }
+
+    private string ModeText => Filter.Mode == OpenAffixMode.Empty
+        ? Resources.OpenAffix_Mode_Empty
+        : Resources.OpenAffix_Mode_EmptyOrUnrevealed;
+
+    private string ModeClass => Filter.Mode == OpenAffixMode.Empty ? "bg-gray-600" : "bg-[#8e9e52]";
+
+    private void CheckedChanged(bool value)
+    {
+        Filter.Checked = value;
+    }
+
+    private void ToggleMode()
+    {
+        Filter.Mode = Filter.Mode == OpenAffixMode.Empty ? OpenAffixMode.EmptyOrUnrevealed : OpenAffixMode.Empty;
+    }
+
+}

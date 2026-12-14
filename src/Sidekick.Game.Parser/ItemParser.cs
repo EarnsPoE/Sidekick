@@ -39,6 +39,7 @@ public class ItemParser
             if (rawText == null) throw CreateUnparsableException(text);
 
             var item = new Item(Game, rawText);
+            item.Properties.Affixes = rawText.Affixes;
 
             // Rarity property is required for definition parsing. This means that it must be parsed first.
             propertyParser.GetDefinition<RarityProperty>().Parse(item);

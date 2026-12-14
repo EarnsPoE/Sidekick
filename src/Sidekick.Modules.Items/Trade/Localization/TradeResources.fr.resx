@@ -175,4 +175,13 @@ Cliquez sur le bouton pour l'ouvrir dans votre navigateur.</value>
   <data name="Filter_Settings" xml:space="preserve">
       <value>Paramètres des filtres</value>
   </data>
+  <data name="OpenAffix_Mode_Empty" xml:space="preserve">
+      <value>Libre</value>
+  </data>
+  <data name="OpenAffix_Mode_EmptyOrUnrevealed" xml:space="preserve">
+      <value>Libre ou dissimulé</value>
+  </data>
+  <data name="OpenAffix_ModeHint" xml:space="preserve">
+      <value>Cliquez pour compter aussi les emplacements pris par des modificateurs profanés dissimulés, qui peuvent encore être tirés.</value>
+  </data>
 </root>

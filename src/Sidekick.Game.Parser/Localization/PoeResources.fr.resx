@@ -30,4 +30,10 @@
   <data name="Unparsable_Mistakes" xml:space="preserve">
     <value>Sidekick peut faire des erreurs, alors faites-le-nous savoir sur Discord ou GitHub.</value>
   </data>
+  <data name="OpenAffix_Prefixes" xml:space="preserve">
+      <value>Préfixes libres : {0}</value>
+  </data>
+  <data name="OpenAffix_Suffixes" xml:space="preserve">
+      <value>Suffixes libres : {0}</value>
+  </data>
 </root>

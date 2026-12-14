@@ -1,3 +1,4 @@
+@using Sidekick.Game.Parser.Filters.Definitions
 @using Sidekick.Game.Parser.Filters.Types
 @using Sidekick.Game.Parser.Items
 @using Sidekick.Game.Parser.Properties.Definitions
@@ -6,6 +7,10 @@
 {
     case StatFilter statFilter:
         <StatFilterComponent Filter="statFilter"/>
+        break;
+
+    case OpenAffixFilter openAffixFilter:
+        <OpenAffixFilterComponent Filter="openAffixFilter"/>
         break;
 
     case PseudoFilter pseudoFilter:

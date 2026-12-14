@@ -265,4 +265,13 @@ Click the button to open in your browser.</value>
   <data name="AutoSelect_SelectCategories" xml:space="preserve">
       <value>Select Categories</value>
   </data>
+  <data name="OpenAffix_Mode_Empty" xml:space="preserve">
+      <value>Empty</value>
+  </data>
+  <data name="OpenAffix_Mode_EmptyOrUnrevealed" xml:space="preserve">
+      <value>Empty or unrevealed</value>
+  </data>
+  <data name="OpenAffix_ModeHint" xml:space="preserve">
+      <value>Click to also count slots taken by unrevealed desecrated modifiers, which can still be rolled.</value>
+  </data>
 </root>

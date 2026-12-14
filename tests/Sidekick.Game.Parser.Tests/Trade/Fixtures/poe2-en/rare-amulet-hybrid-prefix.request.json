@@ -1,0 +1,62 @@
+{
+  "filters": [
+    "[ ] ItemClassFilter: Item Class",
+    "[ ] RarityFilter: Rarity",
+    "[ ] QualityFilter: Quality",
+    "[ ] ItemLevelFilter: Item Level",
+    "[ ] RequiresLevelFilter: Level",
+    "[ ] CorruptedFilter: Corrupted",
+    "[ ] TwiceCorruptedFilter: Twice Corrupted",
+    "[ ] SplitFilter: Split",
+    "[ ] FracturedFilter: Fractured",
+    "[ ] DesecratedFilter: Desecrated",
+    "[ ] SanctifiedFilter: Sanctified",
+    "[ ] MirroredFilter: Mirrored",
+    "[ ] UnidentifiedFilter: Unidentified",
+    "[ ] StatFilter: 12% increased Rarity of Items found (Implicit, min 11)",
+    "[ ] StatFilter: +15 to maximum Life (Explicit, min 14)",
+    "[ ] StatFilter: +40 to maximum Mana (Explicit, min 36)",
+    "[ ] StatFilter: +20 to maximum Energy Shield (Explicit, min 18)",
+    "[ ] StatFilter: +10 to Stun Threshold (Explicit, min 9)",
+    "[ ] StatFilter: +12 to Dexterity (Explicit, min 11)",
+    "[ ] OpenAffixFilter: Open Suffixes: 2",
+    "[ ] PseudoFilter: +12 total to Dexterity (pseudo, min 11)",
+    "[ ] PseudoFilter: +15 total maximum Life (pseudo, min 14)",
+    "[ ] PseudoFilter: +40 total maximum Mana (pseudo, min 36)",
+    "[ ] PlayerStatusFilter: Player Status",
+    "[ ] CurrencyFilter: Buyout Price"
+  ],
+  "request": {
+    "query": {
+      "status": {
+        "option": "securable"
+      },
+      "type": "Gold Amulet",
+      "stats": [],
+      "filters": {
+        "misc_filters": {
+          "filters": {
+            "corrupted": {
+              "option": "false"
+            },
+            "split": {
+              "option": "false"
+            },
+            "desecrated": {
+              "option": "false"
+            },
+            "fractured_item": {
+              "option": "false"
+            },
+            "mirrored": {
+              "option": "false"
+            }
+          }
+        }
+      }
+    },
+    "sort": {
+      "price": "asc"
+    }
+  }
+}

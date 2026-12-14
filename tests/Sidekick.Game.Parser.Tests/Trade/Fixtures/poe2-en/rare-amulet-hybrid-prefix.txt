@@ -1,0 +1,21 @@
+Item Class: Amulets
+Rarity: Rare
+Doom Collar
+Gold Amulet
+--------
+Requires: Level 40
+--------
+Item Level: 60
+--------
+{ Implicit Modifier }
+12(12-20)% increased Rarity of Items found
+--------
+{ Prefix Modifier "Hale" (Tier: 9) — Life }
++15(10-19) to maximum Life
+{ Prefix Modifier "Beryl" (Tier: 6) — Mana }
++40(35-44) to maximum Mana
+{ Prefix Modifier "Shining" (Tier: 6) — Defences }
++20(17-25) to maximum Energy Shield
++10(8-12) to Stun Threshold
+{ Suffix Modifier "of the Fox" (Tier: 6) — Attribute }
++12(9-12) to Dexterity

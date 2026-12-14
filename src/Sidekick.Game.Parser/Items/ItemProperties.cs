@@ -20,6 +20,11 @@ public class ItemProperties
 
     public bool Desecrated { get; set; }
 
+    /// <summary>
+    /// The prefix and suffix slots in use. Null when the item was copied without the advanced headers.
+    /// </summary>
+    public ItemAffixes? Affixes { get; set; }
+
     public int Armour { get; set; }
 
     public int ArmourWithQuality => CalculateValueWithQuality(Armour);

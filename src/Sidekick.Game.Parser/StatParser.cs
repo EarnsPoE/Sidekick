@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 using Sidekick.Common.Initialization;
 using Sidekick.Common.Settings;
 using Sidekick.Game.Enums;
+using Sidekick.Game.Parser.Filters.Definitions;
 using Sidekick.Game.Parser.Filters.Types;
 using Sidekick.Game.Parser.Items;
 using Sidekick.Game.Parser.Localization;
@@ -24,7 +25,8 @@ public class StatParser
     ICurrentGameLanguage currentGameLanguage,
     IStringLocalizer<PoeResources> resources,
     DataProvider dataProvider,
-    GameTextProvider gameTextProvider
+    GameTextProvider gameTextProvider,
+    OpenAffixFilterFactory openAffixFilterFactory
 ) : IInitializableService
 {
     public StatsInvariantDetails InvariantDetails { get; private set; } = new();
@@ -110,7 +112,10 @@ public class StatParser
                     var lineText = string.Join('\n', matchedLines.Select(x => x.Text));
                     definitions = definitions.OrderByDescending(x => Fuzz.Ratio(x.Text, lineText, FuzzySharp.PreProcess.PreprocessMode.None)).ToList();
 
-                    item.Stats.Add(CreateStat(category, lineText, definitions, block.Index, matchedLines.First().Index));
+                    var stat = CreateStat(category, lineText, definitions, block.Index, matchedLines.First().Index);
+                    stat.IsCorruption = matchedLines[0].IsCorruption;
+                    stat.Generation = matchedLines[0].Generation;
+                    item.Stats.Add(stat);
                 }
             }
         }
@@ -257,6 +262,13 @@ public class StatParser
 
             var isDifferentBlock = item.Stats[i].BlockIndex != item.Stats[i + 1].BlockIndex;
             if (isDifferentBlock) result.Add(new SeparatorFilter());
+        }
+
+        var openAffixFilters = openAffixFilterFactory.GetFilters(item);
+        if (openAffixFilters.Count > 0)
+        {
+            if (result.Count > 0) result.Add(new SeparatorFilter());
+            result.AddRange(openAffixFilters);
         }
 
         var expandableFilter =

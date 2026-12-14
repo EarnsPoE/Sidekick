@@ -27,6 +27,12 @@ public class OriginalText
     public List<OriginalBlock> Blocks { get; }
 
     /// <summary>
+    /// The prefix and suffix slots in use, when the text is an advanced copy with modifier headers. Null otherwise,
+    /// since a plain copy can't tell the sides apart.
+    /// </summary>
+    public ItemAffixes? Affixes { get; set; }
+
+    /// <summary>
     /// The original text of the item
     /// </summary>
     public string Text { get; }

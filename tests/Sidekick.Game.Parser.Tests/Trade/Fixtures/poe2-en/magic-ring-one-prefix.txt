@@ -1,0 +1,13 @@
+Item Class: Rings
+Rarity: Magic
+Hale Sapphire Ring
+--------
+Requires: Level 8
+--------
+Item Level: 20
+--------
+{ Implicit Modifier — Elemental, Cold, Resistance }
++25(20-30)% to Cold Resistance
+--------
+{ Prefix Modifier "Hale" (Tier: 9) — Life }
++15(10-19) to maximum Life
