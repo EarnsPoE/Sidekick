@@ -176,4 +176,7 @@
     <value>poewiki.net / poe2wiki.net</value>
     <comment>Used in PreferredWikiEditor.razor</comment>
   </data>
+  <data name="Key_OpenPoeDbModifiers" xml:space="preserve">
+      <value>Open the item class modifiers on poe2db</value>
+  </data>
 </root>

@@ -53,4 +53,9 @@ public class StatFilterValue
     public double? Max { get; set; }
 
     public bool Disabled { get; set; }
+
+    /// <summary>
+    /// The weight of the stat in a weighted sum group (weight2). Left out of every other request.
+    /// </summary>
+    public double? Weight { get; set; }
 }

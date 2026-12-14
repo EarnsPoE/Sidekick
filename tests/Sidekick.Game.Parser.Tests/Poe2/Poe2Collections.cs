@@ -8,3 +8,6 @@ public class Poe2EnglishCollection : ICollectionFixture<Poe2EnglishFixture>
     // to be the place to apply [CollectionDefinition] and all the
     // ICollectionFixture<> interfaces.
 }
+
+[CollectionDefinition(Collections.Poe2FrenchFixture)]
+public class Poe2FrenchCollection : ICollectionFixture<Poe2FrenchFixture>;

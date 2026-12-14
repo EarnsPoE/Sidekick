@@ -147,4 +147,10 @@
   <data name="ItemOverlay_Prediction_Enable" xml:space="preserve">
       <value>Show price prediction from poeprices.info (PoE1 only)</value>
   </data>
+  <data name="ItemOverlay_AdvancedCopy" xml:space="preserve">
+      <value>Use advanced copy (Ctrl+Alt+C) for price checks</value>
+  </data>
+  <data name="ItemOverlay_AdvancedCopy_Tooltip" xml:space="preserve">
+      <value>Adds the prefix, suffix and corruption details of each modifier, which the open prefix/suffix filters need.</value>
+  </data>
 </root>

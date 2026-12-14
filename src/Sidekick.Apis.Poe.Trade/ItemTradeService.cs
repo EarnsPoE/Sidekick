@@ -1,17 +1,14 @@
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Sidekick.Apis.Poe.Trade.Clients;
 using Sidekick.Apis.Poe.Trade.Clients.Models;
 using Sidekick.Apis.Poe.Trade.Results;
 using Sidekick.Common.Exceptions;
 using Sidekick.Game;
-using Sidekick.Game.ItemDefinitions;
 using Sidekick.Game.Parser.Filters.Types;
 using Sidekick.Game.Parser.Items;
 using Sidekick.Game.Parser.Trade.Requests;
-using Sidekick.Game.Parser.Trade.Requests.Models;
 using Sidekick.Game.Providers;
 using Sidekick.Game.Providers.Languages;
 namespace Sidekick.Apis.Poe.Trade;
@@ -24,15 +21,7 @@ public class ItemTradeService
     LeagueProvider leagueProvider
 ) : IItemTradeService
 {
-    private static JsonSerializerOptions JsonSerializerOptions { get; } = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Converters =
-        {
-            new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)
-        }
-    };
+    private static JsonSerializerOptions JsonSerializerOptions => TradeQueryBuilder.JsonSerializerOptions;
 
     public async Task<TradeSearchResult> Search(Item item, List<TradeFilter>? filters = null)
     {
@@ -40,20 +29,9 @@ public class ItemTradeService
         {
             logger.LogInformation("[Trade API] Querying Trade API.");
 
-            var query = GetQueryFromDefinition(item.TradeItem);
-
-            foreach (var filter in filters ?? [])
-            {
-                filter.PrepareTradeRequest(query, item);
-            }
-
+            var request = TradeQueryBuilder.Build(item, filters);
             var uri = new Uri($"{currentGameLanguage.Language.GetTradeApiBaseUrl(item.Game)}search/{leagueProvider.Current.Id}");
-
-            var request = new QueryRequest()
-            {
-                Query = query,
-            };
-            var json = JsonSerializer.Serialize(request, JsonSerializerOptions);
+            var json = TradeQueryBuilder.Serialize(request);
 
             using var body = new StringContent(json, Encoding.UTF8, "application/json");
             using var httpClient = httpClientFactory.CreateClient(TradeApiHandler.ClientName);
@@ -73,36 +51,6 @@ public class ItemTradeService
         }
 
         throw new ApiErrorException();
-
-        Query GetQueryFromDefinition(TradeItem? tradeItem)
-        {
-            var query = new Query();
-
-            if (!string.IsNullOrEmpty(tradeItem?.Discriminator))
-            {
-                query.Type = new TypeDiscriminator()
-                {
-                    Option = tradeItem.Type,
-                    Discriminator = tradeItem.Discriminator,
-                };
-            }
-            else
-            {
-                query.Type = tradeItem?.Type;
-            }
-
-            if (tradeItem?.Category == "monster" && !string.IsNullOrEmpty(tradeItem.Name))
-            {
-                query.Term = tradeItem.Name;
-                query.Type = null;
-            }
-            else if (!string.IsNullOrEmpty(tradeItem?.Name))
-            {
-                query.Name = tradeItem.Name;
-            }
-
-            return query;
-        }
     }
 
     public async Task<List<TradeResult>> GetResults(GameType game, string queryId, List<string> ids)

@@ -30,6 +30,29 @@ public class PoeDbClient(
         browserProvider.OpenUri(uri);
     }
 
+    /// <inheritdoc/>
+    public void OpenModifiers(Item item)
+    {
+        var uri = GetModifiersUri(item);
+        if (uri == null)
+        {
+            OpenWebsite(item);
+            return;
+        }
+
+        browserProvider.OpenUri(uri);
+    }
+
+    /// <inheritdoc/>
+    public Uri? GetModifiersUri(Item item)
+    {
+        var path = PoeDbModifierPages.GetPath(item);
+        if (path == null) return null;
+
+        // The slugs were only checked on the English site, so the modifier pages always open there.
+        return new Uri(Poe2DbBaseUri + "us/" + path);
+    }
+
     private string? GetSearchValue(Item item)
     {
         if (!string.IsNullOrEmpty(item.InvariantTradeItem?.Name)) return item.InvariantTradeItem?.Name;

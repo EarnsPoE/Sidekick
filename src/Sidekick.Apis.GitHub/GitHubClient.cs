@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
+using Sidekick.Common;
 using Sidekick.Apis.GitHub.Api;
 using Sidekick.Apis.GitHub.Models;
 using Sidekick.Common.Debugging;
@@ -82,7 +83,7 @@ public class GitHubClient
         try
         {
             using var client = GetHttpClient();
-            var listResponse = await client.GetAsync("/repos/Sidekick-Poe/Sidekick/releases");
+            var listResponse = await client.GetAsync(SidekickRepository.ApiReleasesPath);
             if (!listResponse.IsSuccessStatusCode)
             {
                 return [];

@@ -20,6 +20,17 @@ public class OriginalLine(string text, int index)
 
     public StatCategory Category { get; set; }
 
+    /// <summary>
+    /// Whether the modifier of this line takes a prefix or suffix slot, from the advanced copy headers.
+    /// </summary>
+    public ModGeneration Generation { get; set; }
+
+    /// <summary>
+    /// Whether the line comes from a corruption header ("Corruption Enhancement" on PoE2), which the category alone
+    /// can't tell apart from other enhancements.
+    /// </summary>
+    public bool IsCorruption { get; set; }
+
     public int Index { get; } = index;
 
     public bool TryParseRegex(Regex pattern, [NotNullWhen(true)] out Match? match)

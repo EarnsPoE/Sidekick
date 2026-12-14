@@ -32,6 +32,7 @@ public static class ServiceCollectionExtensions
         services.AddSidekickInitializableService<TextParser>();
 
         services.TryAddSingleton<CurrencyFilterFactory>();
+        services.TryAddSingleton<OpenAffixFilterFactory>();
         services.TryAddSingleton<PlayerStatusFilterFactory>();
 
         services.SetSidekickDefaultSetting(AutoSelectPreferences.DefaultNormalizeBySettingKey, 0.1);

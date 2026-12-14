@@ -29,4 +29,18 @@ public class Query
 
         return group;
     }
+
+    /// <summary>
+    /// Adds a new stat group even when one of the same type exists, for groups that carry their own minimum like a
+    /// weighted sum, which must not be merged.
+    /// </summary>
+    public StatFilterGroup AddStatGroup(StatType type)
+    {
+        var group = new StatFilterGroup()
+        {
+            Type = type,
+        };
+        Stats.Add(group);
+        return group;
+    }
 }

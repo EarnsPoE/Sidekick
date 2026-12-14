@@ -27,6 +27,7 @@ public static class StartupExtensions
         services.AddSidekickInputHandler<FindItemKeybindHandler>();
         services.AddSidekickInputHandler<OpenWikiPageKeybindHandler>();
         services.AddSidekickInputHandler<OpenInCraftOfExileHandler>();
+        services.AddSidekickInputHandler<OpenPoeDbModifiersKeybindHandler>();
         services.AddSidekickInputHandler<MouseWheelHandler>();
         services.AddSidekickInputHandler<DisableMovementWhenScreenshottingHandler>();
 
@@ -35,6 +36,7 @@ public static class StartupExtensions
         services.SetSidekickDefaultSetting(SettingKeys.KeyClose, "Space");
         services.SetSidekickDefaultSetting(SettingKeys.KeyOpenWiki, "Alt+W");
         services.SetSidekickDefaultSetting(SettingKeys.KeyFindItems, "Ctrl+F");
+        services.SetSidekickDefaultSetting(SettingKeys.KeyOpenPoeDbModifiers, OpenPoeDbModifiersKeybindHandler.DefaultKeybind);
         services.SetSidekickDefaultSetting(SettingKeys.MouseWheelNavigateStash, true);
         services.SetSidekickDefaultSetting(SettingKeys.EscapeClosesOverlays, true);
         services.SetSidekickDefaultSetting(SettingKeys.OpenHomeOnLaunch, true);

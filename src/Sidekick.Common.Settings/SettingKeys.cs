@@ -22,6 +22,11 @@ public static class SettingKeys
     public const string KeyOpenWiki = nameof(KeyOpenWiki);
     public const string KeyOpenInCraftOfExile = nameof(KeyOpenInCraftOfExile);
 
+    /// <summary>
+    /// Opens the poe2db modifier page of the hovered item's class.
+    /// </summary>
+    public const string KeyOpenPoeDbModifiers = nameof(KeyOpenPoeDbModifiers);
+
     public const string MouseWheelNavigateStash = nameof(MouseWheelNavigateStash);
     public const string MouseWheelNavigateStashReverse = nameof(MouseWheelNavigateStashReverse);
 
@@ -35,6 +40,12 @@ public static class SettingKeys
 
     public const string PriceCheckPredictionEnabled = nameof(PriceCheckPredictionEnabled);
     public const string PriceCheckCompactMode = nameof(PriceCheckCompactMode);
+
+    /// <summary>
+    /// Whether the price check copies the item with Ctrl+Alt+C, which adds the prefix/suffix and corruption headers the
+    /// open affix and corruption filters need.
+    /// </summary>
+    public const string PriceCheckAdvancedCopy = nameof(PriceCheckAdvancedCopy);
 
     public const string SaveWindowPositions = nameof(SaveWindowPositions);
 

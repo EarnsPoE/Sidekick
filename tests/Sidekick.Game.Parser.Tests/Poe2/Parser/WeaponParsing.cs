@@ -411,7 +411,7 @@ Note: ~price 1 mirror");
             .FirstOrDefault(x => x.Stat.Category == StatCategory.Fractured);
 
         Assert.NotNull(fracturedFilter);
-        Assert.True(fracturedFilter.UsePrimaryCategory);
+        Assert.Equal(StatCategory.Fractured, fracturedFilter.SearchCategory);
         Assert.Equal(StatCategory.Fractured, fracturedFilter.Stat.Category);
 
         var desecratedFilter = modifierFilters
@@ -423,7 +423,7 @@ Note: ~price 1 mirror");
             .FirstOrDefault(x => x.Stat.Category == StatCategory.Desecrated);
 
         Assert.NotNull(desecratedFilter);
-        Assert.False(desecratedFilter.UsePrimaryCategory);
+        Assert.Equal(StatCategory.Explicit, desecratedFilter.SearchCategory);
         Assert.Equal(StatCategory.Desecrated, desecratedFilter.Stat.Category);
     }
 

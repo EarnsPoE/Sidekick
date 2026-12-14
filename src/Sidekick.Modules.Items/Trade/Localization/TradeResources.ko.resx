@@ -130,7 +130,7 @@
     <value>최소</value>
   </data>
   <data name="ForceCategoryHint" xml:space="preserve">
-    <value>이 체크박스를 선택하면 선택된 접사와 관련된 결과에 등장합니다. 체크해제시 모든 접사가 등장합니다.</value>
+    <value>클릭하면 이 속성을 검색할 속성 분류를 바꿉니다. 고정 속성은 분열된, 훼손된, 제작 속성도 포함합니다.</value>
   </data>
   <data name="Layout_Cards_Maximized" xml:space="preserve">
     <value>상세 결과</value>
@@ -152,5 +152,14 @@
   </data>
   <data name="ResetFilters" xml:space="preserve">
     <value>필터 초기화</value>
+  </data>
+  <data name="OpenAffix_Mode_Empty" xml:space="preserve">
+      <value>빈 칸</value>
+  </data>
+  <data name="OpenAffix_Mode_EmptyOrUnrevealed" xml:space="preserve">
+      <value>빈 칸 또는 드러나지 않음</value>
+  </data>
+  <data name="OpenAffix_ModeHint" xml:space="preserve">
+      <value>클릭하면 아직 드러나지 않은 훼손된 속성이 차지한 칸도 셉니다.</value>
   </data>
 </root>

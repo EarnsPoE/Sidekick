@@ -21,6 +21,9 @@
     <data name="AnyStat" xml:space="preserve">
         <value>Any Stat</value>
     </data>
+    <data name="CorruptionStat" xml:space="preserve">
+        <value>Corruption Enhancement</value>
+    </data>
     <data name="StatCategory" xml:space="preserve">
         <value>Stat Category</value>
     </data>

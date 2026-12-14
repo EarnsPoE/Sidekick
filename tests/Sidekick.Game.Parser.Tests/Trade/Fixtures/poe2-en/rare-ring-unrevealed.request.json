@@ -1,0 +1,60 @@
+{
+  "filters": [
+    "[ ] ItemClassFilter: Item Class",
+    "[ ] RarityFilter: Rarity",
+    "[ ] QualityFilter: Quality",
+    "[ ] ItemLevelFilter: Item Level",
+    "[ ] RequiresLevelFilter: Level",
+    "[ ] CorruptedFilter: Corrupted",
+    "[ ] TwiceCorruptedFilter: Twice Corrupted",
+    "[ ] SplitFilter: Split",
+    "[ ] FracturedFilter: Fractured",
+    "[ ] DesecratedFilter: Desecrated",
+    "[ ] SanctifiedFilter: Sanctified",
+    "[ ] MirroredFilter: Mirrored",
+    "[ ] UnidentifiedFilter: Unidentified",
+    "[ ] StatFilter: +25% to Cold Resistance (Implicit, min 22)",
+    "[ ] StatFilter: +15 to maximum Life (Explicit, min 14)",
+    "[ ] StatFilter: +12 to Dexterity (Explicit, min 11)",
+    "[ ] OpenAffixFilter: Open Prefixes: 1",
+    "[ ] OpenAffixFilter: Open Suffixes: 1",
+    "[ ] PseudoFilter: +12 total to Dexterity (pseudo, min 11)",
+    "[ ] PseudoFilter: +25% total Elemental Resistance (pseudo, min 22)",
+    "[ ] PseudoFilter: +15 total maximum Life (pseudo, min 14)",
+    "[ ] PlayerStatusFilter: Player Status",
+    "[ ] CurrencyFilter: Buyout Price"
+  ],
+  "request": {
+    "query": {
+      "status": {
+        "option": "securable"
+      },
+      "type": "Sapphire Ring",
+      "stats": [],
+      "filters": {
+        "misc_filters": {
+          "filters": {
+            "corrupted": {
+              "option": "false"
+            },
+            "split": {
+              "option": "false"
+            },
+            "desecrated": {
+              "option": "false"
+            },
+            "fractured_item": {
+              "option": "false"
+            },
+            "mirrored": {
+              "option": "false"
+            }
+          }
+        }
+      }
+    },
+    "sort": {
+      "price": "asc"
+    }
+  }
+}

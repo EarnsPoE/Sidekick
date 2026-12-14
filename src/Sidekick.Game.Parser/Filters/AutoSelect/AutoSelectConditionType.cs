@@ -247,4 +247,11 @@ public enum AutoSelectConditionType
     [AutoSelectComparison(AutoSelectComparisonType.IsContainedIn,
                           AutoSelectComparisonType.IsNotContainedIn)]
     StatCategory,
+
+    /// <summary>
+    /// Whether a stat comes from a corruption, which on PoE2 shares the enchant category with other enhancements.
+    /// </summary>
+    [AutoSelectComparison(AutoSelectComparisonType.True,
+                          AutoSelectComparisonType.False)]
+    CorruptionStat,
 }

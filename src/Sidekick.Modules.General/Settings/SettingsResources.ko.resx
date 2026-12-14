@@ -132,4 +132,10 @@
   <data name="ItemOverlay_Prediction_Enable" xml:space="preserve">
       <value>poeprices.info에서 가져온 가격 예측 보여주기 (PoE1)</value>
   </data>
+  <data name="ItemOverlay_AdvancedCopy" xml:space="preserve">
+      <value>가격 확인에 고급 복사(Ctrl+Alt+C) 사용</value>
+  </data>
+  <data name="ItemOverlay_AdvancedCopy_Tooltip" xml:space="preserve">
+      <value>각 속성의 접두어, 접미어, 타락 정보를 추가합니다. 빈 접두어/접미어 필터에 필요합니다.</value>
+  </data>
 </root>

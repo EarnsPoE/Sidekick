@@ -1,0 +1,11 @@
+Item Class: Rings
+Rarity: Magic
+Hale Sapphire Ring
+--------
+Requires: Level 8
+--------
+Item Level: 20
+--------
++25% to Cold Resistance (implicit)
+--------
++15 to maximum Life

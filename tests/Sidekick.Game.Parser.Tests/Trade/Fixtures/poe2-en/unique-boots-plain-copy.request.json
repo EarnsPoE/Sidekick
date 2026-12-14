@@ -1,0 +1,56 @@
+{
+  "filters": [
+    "[ ] UniqueRarityFilter: ",
+    "[ ] QualityFilter: Quality",
+    "[ ] EvasionRatingFilter: Evasion Rating",
+    "[ ] ItemLevelFilter: Item Level",
+    "[ ] Poe2SocketCountFilter: Sockets",
+    "[ ] RequiresLevelFilter: Level",
+    "[ ] RequiresDexterityFilter: Dexterity",
+    "[ ] CorruptedFilter: Corrupted",
+    "[ ] TwiceCorruptedFilter: Twice Corrupted",
+    "[ ] DesecratedFilter: Desecrated",
+    "[ ] SanctifiedFilter: Sanctified",
+    "[ ] UnidentifiedFilter: Unidentified",
+    "[ ] StatFilter: 22% increased Evasion Rating (Enchant, min 20)",
+    "[ ] StatFilter: +12% to Fire Resistance (Rune, min 11)",
+    "[ ] StatFilter: 10% increased Movement Speed (Explicit, min 9)",
+    "[ ] StatFilter: 41% increased Evasion Rating (Explicit, min 37)",
+    "[ ] StatFilter: +5% to Maximum Lightning Resistance (Explicit, min 4)",
+    "[ ] StatFilter: +33% to Lightning Resistance (Explicit, min 30)",
+    "[ ] PlayerStatusFilter: Player Status",
+    "[ ] CurrencyFilter: Buyout Price"
+  ],
+  "request": {
+    "query": {
+      "status": {
+        "option": "securable"
+      },
+      "name": "Thunderstep",
+      "type": "Studded Boots",
+      "stats": [],
+      "filters": {
+        "type_filters": {
+          "filters": {
+            "rarity": {
+              "option": "unique"
+            }
+          }
+        },
+        "misc_filters": {
+          "filters": {
+            "corrupted": {
+              "option": "true"
+            },
+            "desecrated": {
+              "option": "false"
+            }
+          }
+        }
+      }
+    },
+    "sort": {
+      "price": "asc"
+    }
+  }
+}

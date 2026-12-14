@@ -130,7 +130,8 @@ public class PropertyParser
                                    new MirroredProperty(game, gameTextProvider),
                                    new FoulbornProperty(game, gameTextProvider),
                                    new ImbuedGemProperty(game, tradeFilterProvider),
-                                   new UnidentifiedProperty(game, gameTextProvider)),
+                                   new UnidentifiedProperty(game, gameTextProvider),
+                                   new UnidentifiedTierProperty(game, gameTextProvider, tradeFilterProvider)),
         ]);
     }
 

@@ -147,4 +147,10 @@
   <data name="ItemOverlay_Prediction_Enable" xml:space="preserve">
       <value>Afficher les prédictions de poeprices.info (PoE1 seulement)</value>
   </data>
+  <data name="ItemOverlay_AdvancedCopy" xml:space="preserve">
+      <value>Utiliser la copie avancée (Ctrl+Alt+C) pour les estimations de prix</value>
+  </data>
+  <data name="ItemOverlay_AdvancedCopy_Tooltip" xml:space="preserve">
+      <value>Ajoute les détails de préfixe, de suffixe et de corruption de chaque modificateur, nécessaires aux filtres d'affixes libres.</value>
+  </data>
 </root>

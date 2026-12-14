@@ -39,6 +39,16 @@ public class Stat(StatCategory category, string text)
 
     public bool HasTradeSupport { get; init; } = true;
 
+    /// <summary>
+    /// Whether the stat comes from a corruption (a "Corruption Enhancement" header on PoE2).
+    /// </summary>
+    public bool IsCorruption { get; set; }
+
+    /// <summary>
+    /// Whether the stat's modifier takes a prefix or suffix slot, when the item was copied with the advanced headers.
+    /// </summary>
+    public ModGeneration Generation { get; set; }
+
     /// <inheritdoc />
     public override string ToString() => Text;
 }

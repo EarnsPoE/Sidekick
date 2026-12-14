@@ -6,6 +6,11 @@ public class ItemProperties
 
     public bool Unidentified { get; set; }
 
+    /// <summary>
+    /// The tier of an unidentified item, when the item text shows one (PoE2). 0 otherwise.
+    /// </summary>
+    public int UnidentifiedTier { get; set; }
+
     public int ItemLevel { get; set; }
 
     public bool Corrupted { get; set; }
@@ -19,6 +24,11 @@ public class ItemProperties
     public bool Fractured { get; set; }
 
     public bool Desecrated { get; set; }
+
+    /// <summary>
+    /// The prefix and suffix slots in use. Null when the item was copied without the advanced headers.
+    /// </summary>
+    public ItemAffixes? Affixes { get; set; }
 
     public int Armour { get; set; }
 
