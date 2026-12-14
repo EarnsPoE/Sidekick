@@ -39,6 +39,8 @@ public class StatParser
     {
         var game = await settingsService.GetGameAsync();
         var definitions = await dataProvider.Read<List<StatDefinition>>(game, GameDataType.Stats, currentGameLanguage.Language);
+        var overrides = await dataProvider.ReadOverride<List<StatOverride>>(game, "stats.json", currentGameLanguage.Language);
+        if (overrides != null) definitions = StatOverrides.Apply(definitions, overrides);
 
         Definitions = new Dictionary<StatCategory, List<StatDefinition>>();
         foreach (var definition in definitions)

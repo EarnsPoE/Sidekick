@@ -63,6 +63,12 @@ public class MiscFilters
     [JsonPropertyName("gem_imbued")]
     public SearchFilterOption? Imbued { get; set; }
 
+    /// <summary>
+    /// The tier of unidentified items (PoE2).
+    /// </summary>
+    [JsonPropertyName("unidentified_tier")]
+    public StatFilterValue? UnidentifiedTier { get; set; }
+
     [JsonPropertyName("memory_level")]
     public StatFilterValue? MemoryStrands { get; set; }
 }

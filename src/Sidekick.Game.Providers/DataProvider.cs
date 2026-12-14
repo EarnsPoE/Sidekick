@@ -78,6 +78,20 @@ public class DataProvider
                ?? throw new SidekickException("The data file could not be read successfully.");
     }
 
+    /// <summary>
+    /// Reads a fork-owned override file next to the generated data (data/{game}/overrides/{language}/{file}), or
+    /// returns null when there is none, since overrides are optional.
+    /// </summary>
+    public async Task<TResult?> ReadOverride<TResult>(GameType game, string fileName, IGameLanguage language)
+        where TResult : class
+    {
+        var path = Path.Combine(DataDirectory, game.GetValueAttribute(), "overrides", language.Code, fileName);
+        if (!File.Exists(path)) return null;
+
+        await using var fileStream = File.OpenRead(path);
+        return await JsonSerializer.DeserializeAsync<TResult>(fileStream, JsonOptions);
+    }
+
     private string GetFilePath(GameType game, GameDataType type, string languageCode)
     {
         return game.GetValueAttribute() + "/" + string.Format(type.GetValueAttribute(), languageCode);

@@ -6,6 +6,11 @@ public class ItemProperties
 
     public bool Unidentified { get; set; }
 
+    /// <summary>
+    /// The tier of an unidentified item, when the item text shows one (PoE2). 0 otherwise.
+    /// </summary>
+    public int UnidentifiedTier { get; set; }
+
     public int ItemLevel { get; set; }
 
     public bool Corrupted { get; set; }
