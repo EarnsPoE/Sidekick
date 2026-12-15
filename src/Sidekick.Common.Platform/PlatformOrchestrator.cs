@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Runtime.Versioning;
+using SharpHook.Providers;
 using Sidekick.Common.Platform.Clipboard;
 using Sidekick.Common.Platform.GameLogs;
 using Sidekick.Common.Platform.Input;
@@ -46,7 +47,8 @@ public static class PlatformOrchestrator
 
     /// <summary>
     /// Performs platform-specific initialization before the application starts.
-    /// On Linux, this sets environment variables for native libraries and initializes the Wayland session.
+    /// On Linux, this sets environment variables for native libraries, initializes the Wayland session and selects the
+    /// backend SharpHook uses for the keyboard and mouse hooks.
     /// Call this once at the very beginning of <c>Program.Main</c>, before building the app.
     /// </summary>
     public static void Initialize()
@@ -59,6 +61,10 @@ public static class PlatformOrchestrator
         Linux.X11.Libc.setenv("LIBGL_ALWAYS_SOFTWARE", "1", 1);
 
         WaylandSession.Initialize();
+
+        // Must run before anything loads the SharpHook backend, which locks the mode.
+        var hookMode = LinuxHookMode.FromEnvironment(Environment.GetEnvironmentVariable(LinuxHookMode.EnvironmentVariable));
+        UioHookProvider.Instance.SetLinuxMode(hookMode);
     }
 
     /// <summary>
@@ -82,6 +88,7 @@ public static class PlatformOrchestrator
 
         RegisterBrowserProvider(services);
         RegisterFolderProvider(services);
+        RegisterOverlayProvider(services);
 
         RegisterLinuxDependencies(services);
 
@@ -108,6 +115,7 @@ public static class PlatformOrchestrator
         }
         else if (OperatingSystem.IsLinux())
         {
+            services.TryAddSingleton<Linux.X11.X11Connection>();
             services.TryAddSingleton<KWinFocusWatcher>();
             services.AddSidekickInitializableService<IProcessProvider, LinuxProcessProvider>();
             services.TryAddSingleton<LinuxProcessProvider>(serviceProvider =>
@@ -119,12 +127,11 @@ public static class PlatformOrchestrator
     {
         if (OperatingSystem.IsLinux())
         {
-            services.TryAddSingleton<Linux.X11.X11Connection>();
-            services.AddSidekickInitializableService<IHotkeyBlocker, Linux.LinuxHotkeyBlocker>();
+            services.TryAddSingleton<IHotkeyBlocker, Linux.LinuxHotkeyBlocker>();
         }
         else if (OperatingSystem.IsWindows())
         {
-            services.AddSidekickInitializableService<IHotkeyBlocker, Windows.WindowsHotkeyBlocker>();
+            services.TryAddSingleton<IHotkeyBlocker, Windows.WindowsHotkeyBlocker>();
         }
     }
 
@@ -149,6 +156,18 @@ public static class PlatformOrchestrator
         else if (OperatingSystem.IsLinux())
         {
             services.TryAddSingleton<IFolderProvider, LinuxFolderProvider>();
+        }
+    }
+
+    private static void RegisterOverlayProvider(IServiceCollection services)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            services.TryAddSingleton<IOverlayProvider, Windows.WindowsOverlayProvider>();
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            services.TryAddSingleton<IOverlayProvider, LinuxOverlayProvider>();
         }
     }
 
