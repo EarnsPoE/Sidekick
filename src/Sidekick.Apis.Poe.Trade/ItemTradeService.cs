@@ -84,7 +84,7 @@ public class ItemTradeService
 
     public async Task<Uri> GetTradeUri(GameType game, string queryId)
     {
-        var baseUri = new Uri(currentGameLanguage.Language.GetTradeBaseUrl(game) + "search/");
+        var baseUri = new Uri(currentGameLanguage.Language.GetTradeSearchBaseUrl(game));
         return new Uri(baseUri, $"{leagueProvider.Current.Id}/{queryId}");
     }
 }
