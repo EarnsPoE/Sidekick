@@ -10,6 +10,7 @@ public class GameLanguageEn : IGameLanguage
     public string PoeTradeApiBaseUrl => "https://www.pathofexile.com/api/trade/";
     public string Poe2TradeBaseUrl => "https://www.pathofexile.com/trade2/";
     public string Poe2TradeApiBaseUrl => "https://www.pathofexile.com/api/trade2/";
+    public string Poe2TradeSearchBaseUrl => "https://pathofexile2.com/trade/search/poe2/";
 
     public string DescriptionQualityCurrency => "Quality (Currency)";
     public string DescriptionQualityScarabs => "Quality (Scarabs)";
