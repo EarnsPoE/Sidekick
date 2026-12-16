@@ -54,6 +54,6 @@ Place this item on the Relic Altar at the start of the Trial of the Sekhemas");
         Assert.Null(actual.TradeItem?.Name);
         Assert.Equal(80, actual.Properties.ItemLevel);
 
-        fixture.AssertHasStat(actual, StatCategory.Explicit, "# metre to Dodge Roll distance", 0.7);
+        fixture.AssertHasStat(actual, StatCategory.Sanctum, "# metre to Dodge Roll distance", 0.7);
     }
 }
