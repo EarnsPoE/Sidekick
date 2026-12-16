@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 using Sidekick.Common.Initialization;
 using Sidekick.Common.Settings;
 using Sidekick.Game.Enums;
+using Sidekick.Game.ItemClasses;
 using Sidekick.Game.Parser.Filters.Definitions;
 using Sidekick.Game.Parser.Filters.Types;
 using Sidekick.Game.Parser.Items;
@@ -114,7 +115,8 @@ public class StatParser
                     var lineText = string.Join('\n', matchedLines.Select(x => x.Text));
                     definitions = definitions.OrderByDescending(x => Fuzz.Ratio(x.Text, lineText, FuzzySharp.PreProcess.PreprocessMode.None)).ToList();
 
-                    var stat = CreateStat(category, lineText, definitions, block.Index, matchedLines.First().Index);
+                    var statCategory = IsSanctumItem(item) && category == StatCategory.Explicit ? StatCategory.Sanctum : category;
+                    var stat = CreateStat(statCategory, lineText, definitions, block.Index, matchedLines.First().Index);
                     stat.IsCorruption = matchedLines[0].IsCorruption;
                     stat.Generation = matchedLines[0].Generation;
                     item.Stats.Add(stat);
@@ -164,6 +166,13 @@ public class StatParser
         return Definitions.SelectMany(x => x.Value);
     }
 
+    /// <summary>
+    /// Relics and sanctum research carry sanctum modifiers. Many of them share their text with general explicit
+    /// modifiers (dodge roll distance, maximum life, movement speed...), so the explicit lines of these items start
+    /// in the sanctum category and only fall back to explicit when the stat has no sanctum trade id.
+    /// </summary>
+    private static bool IsSanctumItem(Item item) => item.ItemClass?.Type is ItemClass.SanctumRelic or ItemClass.SanctumResearch;
+
     private IEnumerable<StatDefinition> MatchDefinitions(IEnumerable<StatDefinition> definitions, IEnumerable<string> lines)
     {
         foreach (var definition in definitions)
@@ -197,6 +206,9 @@ public class StatParser
             .Select(x => x.GetStatCategory())
             .Distinct()
             .ToList();
+        if (category == StatCategory.Sanctum && !categories.Contains(StatCategory.Sanctum))
+            category = StatCategory.Explicit;
+
         if (categories.Count == 1)
         {
             if (category == StatCategory.Explicit && categories[0] != StatCategory.Undefined)
