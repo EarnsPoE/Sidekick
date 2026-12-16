@@ -4,6 +4,7 @@
 #   .\scripts\build-local.ps1               # publish the current checkout to %USERPROFILE%\Sidekick-local
 #   .\scripts\build-local.ps1 -Pull -Run    # update main first, then start the new build
 #   .\scripts\build-local.ps1 -Test         # also run the test suite, as the workflow does
+#   .\scripts\build-local.ps1 -AllowBranch  # build a checkout that is not on main (refused otherwise)
 #
 # The build is portable (not installed through Velopack), so it never updates itself and an installed Sidekick is left
 # alone.
@@ -15,7 +16,9 @@ param(
     # Run the test suite before publishing, like the workflow does.
     [switch]$Test,
     # Start Sidekick.exe once the build is in place.
-    [switch]$Run
+    [switch]$Run,
+    # Build even though the checkout is not on main (for trying a PR branch).
+    [switch]$AllowBranch
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -32,6 +35,13 @@ function Invoke-Step([string]$name, [scriptblock]$command) {
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     throw 'The .NET SDK was not found. Install it with: winget install Microsoft.DotNet.SDK.10'
+}
+
+# -Pull only fast-forwards the checked-out branch, so a checkout left on an old PR branch would quietly build without
+# what was merged since.
+$currentBranch = git -C $repoRoot rev-parse --abbrev-ref HEAD
+if ($currentBranch -ne 'main' -and -not $AllowBranch) {
+    throw "The checkout is on '$currentBranch', not main. Run 'git -C $repoRoot switch main' first, or pass -AllowBranch to build this branch."
 }
 
 if ($Pull) { Invoke-Step 'git pull' { git -C $repoRoot pull --ff-only } }

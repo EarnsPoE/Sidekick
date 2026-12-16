@@ -1,0 +1,12 @@
+Item Class: Relics
+Rarity: Magic
+Enduring Urn Relic of Justification
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Enduring" (Tier: 4) }
+12(9-12)% increased maximum Life
+{ Suffix Modifier "of Justification" (Tier: 3) }
++15(14-16)% to Honour Resistance
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
