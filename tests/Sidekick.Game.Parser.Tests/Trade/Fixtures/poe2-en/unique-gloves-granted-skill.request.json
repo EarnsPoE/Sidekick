@@ -1,0 +1,70 @@
+{
+  "filters": [
+    "[ ] UniqueRarityFilter: ",
+    "[ ] QualityFilter: Quality",
+    "[ ] EvasionRatingFilter: Evasion Rating",
+    "[ ] EnergyShieldFilter: Energy Shield",
+    "[ ] ItemLevelFilter: Item Level",
+    "[ ] Poe2SocketCountFilter: Sockets",
+    "[ ] RequiresLevelFilter: Level",
+    "[ ] RequiresDexterityFilter: Dexterity",
+    "[ ] CorruptedFilter: Corrupted",
+    "[ ] TwiceCorruptedFilter: Twice Corrupted",
+    "[ ] DesecratedFilter: Desecrated",
+    "[ ] SanctifiedFilter: Sanctified",
+    "[ ] UnidentifiedFilter: Unidentified",
+    "[x] StatFilter: Grants Skill: Level 19 Idle Hands (Skill, min 19)",
+    "[ ] StatFilter: +40 to Evasion Rating (Explicit, min 36)",
+    "[ ] StatFilter: +39 to maximum Energy Shield (Explicit, min 35)",
+    "[ ] StatFilter: +17 to Intelligence (Explicit, min 15)",
+    "[ ] StatFilter: You count as on Full Mana while at 90% of maximum Mana or above (Explicit, min 81)",
+    "[ ] StatFilter: 12% increased Skill Speed while on Full Mana (Explicit, min 11)",
+    "[ ] PlayerStatusFilter: Player Status",
+    "[ ] CurrencyFilter: Buyout Price"
+  ],
+  "request": {
+    "query": {
+      "status": {
+        "option": "securable"
+      },
+      "name": "Idle Hands",
+      "type": "Sectioned Bracers",
+      "stats": [
+        {
+          "type": "and",
+          "filters": [
+            {
+              "id": "skill.idle_hands",
+              "value": {
+                "min": 19,
+                "disabled": false
+              }
+            }
+          ]
+        }
+      ],
+      "filters": {
+        "type_filters": {
+          "filters": {
+            "rarity": {
+              "option": "unique"
+            }
+          }
+        },
+        "misc_filters": {
+          "filters": {
+            "corrupted": {
+              "option": "false"
+            },
+            "desecrated": {
+              "option": "false"
+            }
+          }
+        }
+      }
+    },
+    "sort": {
+      "price": "asc"
+    }
+  }
+}

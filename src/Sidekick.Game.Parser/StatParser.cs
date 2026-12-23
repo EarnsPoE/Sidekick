@@ -139,9 +139,11 @@ public class StatParser
 
         if (category is StatCategory.Explicit or StatCategory.Mutated)
         {
+            // "Grants Skill: Level # ..." lines have no header or tag of their own, so they arrive here as explicit.
             return Definitions
                 .Where(x => x.Key
                            is StatCategory.Explicit
+                           or StatCategory.Skill
                            or StatCategory.Sanctum
                            or StatCategory.Pseudo)
                 .SelectMany(x => x.Value);

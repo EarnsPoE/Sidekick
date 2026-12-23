@@ -39,6 +39,27 @@ public sealed class StatFilter : TradeFilter, INormalizableFilter
 
         if (game == GameType.Poe2)
         {
+            // The level of a granted skill sets the item's value, so it is searched at the exact level. This rule comes
+            // before the others so that normal and magic items don't lower the level like their other stats.
+            preferences.Rules.Add(new AutoSelectRule()
+            {
+                Checked = true,
+                NormalizeBy = 0,
+                FillMinRange = true,
+                Conditions =
+                [
+                    new AutoSelectCondition()
+                    {
+                        Type = AutoSelectConditionType.StatCategory,
+                        Comparison = AutoSelectComparisonType.IsContainedIn,
+                        Value = JsonSerializer.Serialize(new List<StatCategory>()
+                        {
+                            StatCategory.Skill,
+                        }, AutoSelectPreferences.JsonSerializerOptions),
+                    },
+                ],
+            });
+
             // A corruption enhancement is what sets a corrupted item apart, so it is searched by default, as in APT.
             preferences.Rules.Add(new AutoSelectRule()
             {
