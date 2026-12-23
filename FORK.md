@@ -10,6 +10,7 @@ how to test without the game, and what still needs a check in game.
 | Advanced copy (Ctrl+Alt+C) for price checks, so prefix/suffix and corruption headers are read | Settings > Game > "Use advanced copy (Ctrl+Alt+C) for price checks" (on by default) |
 | Open prefixes / open suffixes filters on magic and rare PoE2 equipment, in two modes: "Empty" and "Empty or unrevealed" (click the chip to switch) | Price check, below the stat filters |
 | Corrupted items pre-check their Corruption Enhancement stat | Price check; auto-select rule condition "Corruption Enhancement" |
+| Skills granted by an item ("Grants Skill: Level 19 Idle Hands") are a stat filter, pre-checked with the item's skill level as the minimum | Price check, stat filters |
 | Per-stat category picker: click the category chip on a checked stat to search it as explicit, fractured, desecrated, etc. | Price check |
 | Alt+M opens the poe2db modifier page for the hovered item's base | Settings > Game > "Open the item class modifiers on poe2db" |
 | Unidentified tier filter | Price check, misc filters ("Unidentified Tier") |

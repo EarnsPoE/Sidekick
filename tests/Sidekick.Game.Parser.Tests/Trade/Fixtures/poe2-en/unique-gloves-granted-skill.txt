@@ -1,0 +1,28 @@
+Item Class: Gloves
+Rarity: Unique
+Idle Hands
+Sectioned Bracers
+--------
+Evasion Rating: 108 (augmented)
+Energy Shield: 39 (augmented)
+--------
+Requires: Level 28, 36 Dex
+--------
+Sockets: S 
+--------
+Item Level: 82
+--------
+Grants Skill: Level 19 Idle Hands
+--------
+{ Unique Modifier — Evasion }
++40(30-50) to Evasion Rating
+{ Unique Modifier — Energy Shield }
++39(30-50) to maximum Energy Shield
+{ Unique Modifier — Attribute }
++17(15-25) to Intelligence
+{ Unique Modifier }
+You count as on Full Mana while at 90% of maximum Mana or above
+{ Unique Modifier — Mana, Speed }
+12% increased Skill Speed while on Full Mana
+--------
+The devil finds work for idle hands.
