@@ -114,7 +114,7 @@ public sealed class TradeSessionTests : IDisposable
     {
         await SignIn();
         var provider = services.GetRequiredService<BrowserDialogProvider>();
-        var challenge = new BrowserDialogProvider.Result(null, true, "test", new() { ["cf_clearance"] = "new", ["POESESSID"] = "other" }, null);
+        var challenge = new BrowserDialogProvider.Result(null, true, "test", new() { ["cf_clearance"] = "new", ["POESESSID"] = "other", ["POETOKEN"] = "other" }, null);
 
         await provider.SaveCookies(TradeApiHandler.ClientName, challenge, CancellationToken.None);
         await provider.SaveCookies("OtherClient", challenge, CancellationToken.None);
@@ -122,6 +122,7 @@ public sealed class TradeSessionTests : IDisposable
         var cookies = await provider.GetCookieString(TradeApiHandler.ClientName, CancellationToken.None);
         Assert.Contains("POESESSID=account", cookies);
         Assert.Contains("cf_clearance=new", cookies);
+        Assert.Contains("POETOKEN=ey", cookies);
         Assert.Equal("cf_clearance=new", await provider.GetCookieString("OtherClient", CancellationToken.None));
     }
 
@@ -146,7 +147,7 @@ public sealed class TradeSessionTests : IDisposable
         Assert.Equal(AuthenticationState.Unauthenticated, await Authentication.GetCurrentState());
 
         // The old token must not complete the window before the user went through the login page.
-        browserPages = ["/login/steam", "https://steamcommunity.com/openid", "/trade2"];
+        browserPages = ["/login/steam", "/forgot-password", "https://steamcommunity.com/openid", "/trade2"];
         await SignIn();
         Assert.Equal("/login?redir=%2Ftrade2", openedUri?.PathAndQuery);
         Assert.Equal("/trade2", completedUri?.AbsolutePath);
@@ -193,6 +194,10 @@ public sealed class TradeSessionTests : IDisposable
 
         Assert.Contains("POESESSID=account", sameWebsite.Headers.GetValues("Cookie").Single());
         Assert.False(otherWebsite.Headers.Contains("Cookie"));
+
+        using var unencrypted = new HttpRequestMessage(HttpMethod.Get, "http://www.pathofexile.com/api/trade2/search");
+        await Authentication.InitializeHttpRequest(unencrypted);
+        Assert.False(unencrypted.Headers.Contains("Cookie"));
     }
 
     [Fact]

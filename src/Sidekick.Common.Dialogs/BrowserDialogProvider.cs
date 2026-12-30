@@ -23,6 +23,14 @@ public class BrowserDialogProvider
     /// </summary>
     public const string SessionCookieName = "POESESSID";
 
+    /// <summary>
+    /// The cookie that holds the trade token of the signed in account.
+    /// </summary>
+    public const string TokenCookieName = "POETOKEN";
+
+    // Only a login may change these. The browser is empty after a restart, so another window has none or anonymous ones.
+    private static readonly string[] loginCookieNames = [SessionCookieName, TokenCookieName];
+
     public record ShouldCompleteArgs(Uri? Uri, Dictionary<string, string> Cookies, string? JsonContent, bool IsJson);
     public record OpenedArgs(Uri Uri, Func<ShouldCompleteArgs, bool> ShouldComplete, TaskCompletionSource<Result> TaskCompletion);
     public event Action<OpenedArgs>? Opened;
@@ -45,14 +53,14 @@ public class BrowserDialogProvider
     /// <param name="result">The result of the browser window.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <param name="includeSession">
-    /// True when the window was a website login, which is the only one that sets the session cookie. Otherwise, a session
-    /// saved by an earlier login is left as it is.
+    /// True when the window was a website login, which is the only one that sets the login cookies. Otherwise, the ones
+    /// saved by an earlier login are left as they are.
     /// </param>
     public async Task SaveCookies(string clientName, Result result, CancellationToken cancellationToken, bool includeSession = false)
     {
         await using var dbContext = new SidekickDbContext(dbContextOptions);
         var cookies = await dbContext.HttpClientCookies
-            .Where(x => x.ClientName == clientName && (includeSession || x.Name != SessionCookieName))
+            .Where(x => x.ClientName == clientName && (includeSession || !loginCookieNames.Contains(x.Name)))
             .ToListAsync(cancellationToken: cancellationToken);
         dbContext.HttpClientCookies.RemoveRange(cookies);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -64,7 +72,7 @@ public class BrowserDialogProvider
 
         foreach (var cookie in result.Cookies)
         {
-            if (!includeSession && cookie.Key == SessionCookieName) continue;
+            if (!includeSession && loginCookieNames.Contains(cookie.Key)) continue;
 
             dbContext.HttpClientCookies.Add(new HttpClientCookie()
             {

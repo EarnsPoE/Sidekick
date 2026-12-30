@@ -23,8 +23,6 @@ internal class AuthenticationService
     ApiLimiterProvider limiterProvider
 ) : IAuthenticationService
 {
-    private const string CookieTokenName = "POETOKEN";
-
     /// <summary>
     /// The website the user signed in to. Some languages use the website of another company, which must not get the session.
     /// </summary>
@@ -70,14 +68,16 @@ internal class AuthenticationService
 
         if (!await IsSignInWebsite(request.RequestUri))
         {
-            request.RemoveCookies(CookieTokenName, BrowserDialogProvider.SessionCookieName);
+            request.RemoveCookies(BrowserDialogProvider.TokenCookieName, BrowserDialogProvider.SessionCookieName);
         }
     }
 
     private async Task<bool> IsSignInWebsite(Uri? uri)
     {
         var signInHost = await settingsService.GetStringAsync(SettingsHostName);
-        return uri != null && !string.IsNullOrEmpty(signInHost) && GetWebsite(uri.Host).Equals(GetWebsite(signInHost), StringComparison.OrdinalIgnoreCase);
+        if (uri == null || (uri.Scheme != Uri.UriSchemeHttps && !uri.IsLoopback)) return false;
+
+        return !string.IsNullOrEmpty(signInHost) && GetWebsite(uri.Host).Equals(GetWebsite(signInHost), StringComparison.OrdinalIgnoreCase);
 
         // Every language of pathofexile.com has its own subdomain, and they share the session.
         static string GetWebsite(string host) => string.Join('.', host.Split('.').TakeLast(2));
@@ -122,7 +122,7 @@ internal class AuthenticationService
             }
 
             await browserDialogProvider.SaveCookies(TradeApiHandler.ClientName, result, cancellationToken, includeSession: true);
-            await settingsService.SetAsync(SettingsTokenName, result.Cookies.GetValueOrDefault(CookieTokenName));
+            await settingsService.SetAsync(SettingsTokenName, result.Cookies.GetValueOrDefault(BrowserDialogProvider.TokenCookieName));
             await settingsService.SetAsync(SettingsHostName, result.Uri?.Host);
             IsSessionRefused = false;
             limiterProvider.Get(TradeApiHandler.ClientName).ResetRules();
@@ -140,19 +140,22 @@ internal class AuthenticationService
         // window before the user can sign in. The login page only leads elsewhere once the user has a working session.
         // It is the link of the trade page itself, which returns to the trade page after the login.
         var tradeUri = await GetTradeUri();
+        var tradePath = tradeUri.AbsolutePath.TrimEnd('/');
+        string[] completedPaths = [tradePath, "/my-account"];
         var builder = new UriBuilder(tradeUri)
         {
             Path = LoginPath,
-            Query = "redir=" + Uri.EscapeDataString(tradeUri.AbsolutePath.TrimEnd('/')),
+            Query = "redir=" + Uri.EscapeDataString(tradePath),
         };
         var authenticationLink = builder.ToString();
         return await browserDialogProvider.OpenBrowserWindow(new Uri(authenticationLink), ShouldComplete);
 
         bool ShouldComplete(BrowserDialogProvider.ShouldCompleteArgs args)
         {
-            if (!args.Cookies.TryGetValue(CookieTokenName, out var token)) return false;
+            if (!args.Cookies.TryGetValue(BrowserDialogProvider.TokenCookieName, out var token)) return false;
 
-            if (args.Uri?.Host != builder.Host || args.Uri.AbsolutePath.StartsWith(LoginPath, StringComparison.OrdinalIgnoreCase)) return false;
+            // Other pages, such as a password reset, can be opened without a signed in session.
+            if (args.Uri?.Host != builder.Host || !completedPaths.Any(x => args.Uri.AbsolutePath.StartsWith(x, StringComparison.OrdinalIgnoreCase))) return false;
 
             return !IsTokenExpired(token);
         }
