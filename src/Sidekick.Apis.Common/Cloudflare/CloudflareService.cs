@@ -65,7 +65,8 @@ public class CloudflareService
         var cookieString = await browserDialogProvider.GetCookieString(clientName, cancellationToken);
         if (!string.IsNullOrEmpty(cookieString))
         {
-            logger.LogInformation("[CloudflareService] Adding cookie to request");
+            var cookieNames = cookieString.Split("; ").Select(x => x.Split('=')[0]);
+            logger.LogInformation("[CloudflareService] Adding cookies to request: {cookieNames}", string.Join(", ", cookieNames));
             // Append the cookie to the `Cookie` header
             if (!request.Headers.Contains("Cookie"))
             {

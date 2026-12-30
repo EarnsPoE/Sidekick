@@ -32,30 +32,69 @@ public class TradeApiHandler
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        var limitHandler = limitProvider.Get(ClientName);
+        ThrowIfBlocked(limitHandler);
+
         request.Headers.TryAddWithoutValidation("X-Powered-By", "Sidekick");
         await cloudflareService.InitializeHttpRequest(ClientName, request, cancellationToken);
         await authenticationService.InitializeHttpRequest(request);
 
         apiStateProvider.Update(ClientName, ApiState.Throttled);
 
-        var limitHandler = limitProvider.Get(ClientName);
         using var lease = await limitHandler.Lease(cancellationToken: cancellationToken);
+
+        // The request that was sent while this one waited can have exceeded the limit.
+        ThrowIfBlocked(limitHandler);
         apiStateProvider.Update(ClientName, ApiState.Working);
 
         var response = await base.SendAsync(request, cancellationToken);
         response = await HandleRedirect(request, response, cancellationToken);
         response = await HandleForbidden(request, response, cancellationToken);
 
+        // The limits must be read before the error handling below throws, since refused requests also carry them.
+        limitHandler.HandleResponse(response);
+        HandleRateLimitRules(response);
+
         await LogRequest(request, response, cancellationToken);
         await HandleTooManyRequests(response, cancellationToken);
         HandleUnauthorized(response);
         await HandleBadRequest(response, cancellationToken);
 
-        limitHandler.HandleResponse(response);
-
         if (response.IsSuccessStatusCode) return response;
 
         throw new ApiErrorException();
+    }
+
+    private static void ThrowIfBlocked(LimitHandler limitHandler)
+    {
+        if (limitHandler.BlockedFor is not { } blockedFor) return;
+
+        // Requests sent during a lockout are refused, and can extend it.
+        throw new SidekickException("Rate limit exceeded.", "The official trade website has a rate limit to avoid spam. Sidekick cannot change this.", $"Try again in {Math.Ceiling(blockedFor.TotalMinutes)} minute(s).");
+    }
+
+    /// <summary>
+    /// The website limits signed in searches per account and per IP, and signed out searches per IP only. This makes the
+    /// rules the only reliable sign of whether it accepted the session.
+    /// </summary>
+    private void HandleRateLimitRules(HttpResponseMessage response)
+    {
+        var policy = GetHeader("X-Rate-Limit-Policy");
+        var rules = GetHeader("X-Rate-Limit-Rules");
+        if (policy == null || rules == null) return;
+
+        var ruleNames = rules.Split(',', StringSplitOptions.TrimEntries);
+        var states = ruleNames.Select(x => $"{x} {GetHeader($"X-Rate-Limit-{x}-State")} of {GetHeader($"X-Rate-Limit-{x}")}");
+        logger.LogInformation("[PoeTradeHandler] Rate limits of {policy}: {states}", policy, string.Join("; ", states));
+
+        if (policy.Contains("search", StringComparison.OrdinalIgnoreCase))
+        {
+            authenticationService.SetSessionAccepted(ruleNames.Contains("Account", StringComparer.OrdinalIgnoreCase));
+        }
+
+        return;
+
+        string? GetHeader(string name) => response.Headers.TryGetValues(name, out var values) ? values.FirstOrDefault() : null;
     }
 
     private async Task<HttpResponseMessage> HandleRedirect(HttpRequestMessage request, HttpResponseMessage response, CancellationToken cancellationToken)
@@ -121,7 +160,7 @@ public class TradeApiHandler
         }
         else
         {
-            logger.LogWarning("[PoeTradeHandler] Request still failed after completing Cloudflare challenge: {StatusCode},\n{RequestHeaders}", retryResponse.StatusCode, request.Headers.ToString());
+            logger.LogWarning("[PoeTradeHandler] Request still failed after completing Cloudflare challenge: {StatusCode}", retryResponse.StatusCode);
         }
 
         return retryResponse;

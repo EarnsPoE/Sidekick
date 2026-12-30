@@ -29,12 +29,14 @@ internal class AuthenticationService
 
     private Task? AuthenticateTask { get; set; }
 
+    private bool IsSessionRefused { get; set; }
+
     public async Task<AuthenticationState> GetCurrentState()
     {
         if (AuthenticateTask != null) return AuthenticationState.InProgress;
 
         var bearerToken = await settingsService.GetStringAsync(SettingsTokenName);
-        if (bearerToken == null) return AuthenticationState.Unauthenticated;
+        if (bearerToken == null || IsSessionRefused) return AuthenticationState.Unauthenticated;
         return !IsTokenExpired(bearerToken) ? AuthenticationState.Authenticated : AuthenticationState.Unauthenticated;
     }
 
@@ -54,6 +56,15 @@ internal class AuthenticationService
         request.AddOrUpdateCookie(cookieString);
     }
 
+    public void SetSessionAccepted(bool isAccepted)
+    {
+        if (IsSessionRefused == !isAccepted) return;
+
+        IsSessionRefused = !isAccepted;
+        logger.LogInformation("[AuthenticationService] The trade website treats the requests as signed {state}.", isAccepted ? "in" : "out");
+        OnStateChanged?.Invoke();
+    }
+
     public async Task Authenticate(bool reauthenticate = false, CancellationToken cancellationToken = default)
     {
         if (AuthenticateTask != null)
@@ -68,9 +79,10 @@ internal class AuthenticationService
         OnStateChanged?.Invoke();
 
         var result = await task;
-        await browserDialogProvider.SaveCookies(TradeApiHandler.ClientName, result, cancellationToken);
+        await browserDialogProvider.SaveCookies(TradeApiHandler.ClientName, result, cancellationToken, includeSession: true);
 
         await settingsService.SetAsync(SettingsTokenName, result.Cookies.GetValueOrDefault(CookieTokenName));
+        IsSessionRefused = false;
         AuthenticateTask = null;
         OnStateChanged?.Invoke();
     }

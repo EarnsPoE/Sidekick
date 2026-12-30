@@ -148,12 +148,7 @@ public partial class BrowserWindow : BaseWindow
 
         if (cookieManager != null)
         {
-            var cookies = await cookieManager.GetCookiesAsync();
-
-            foreach (var cookie in cookies)
-            {
-                cookieDictionary[cookie.Name] = cookie.Value;
-            }
+            return BrowserDialogProvider.FlattenCookies(await cookieManager.GetCookiesAsync(), WebView.Source);
         }
 
         return cookieDictionary;

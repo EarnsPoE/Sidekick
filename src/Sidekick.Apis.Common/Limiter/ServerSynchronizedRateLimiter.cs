@@ -34,15 +34,17 @@ public sealed class ServerSynchronizedRateLimiter : RateLimiter
     /// <summary>
     /// Called when you receive fresh headers from the server.
     /// </summary>
-    public void UpdateFromServer(int currentHitCount, DateTimeOffset now)
+    /// <param name="currentHitCount">The number of hits the server counted.</param>
+    /// <param name="now">The current time.</param>
+    /// <param name="remaining">The time until the server accepts requests again, when it is known.</param>
+    public void UpdateFromServer(int currentHitCount, DateTimeOffset now, TimeSpan? remaining = null)
     {
         lock (_lock)
         {
             _currentHitCount = currentHitCount;
 
-            // Start a new window from "now". If you know the remaining time instead,
-            // you can set _windowEnd accordingly.
-            _windowEnd = now + _timePeriod;
+            // Start a new window from "now", unless the remaining time is known.
+            _windowEnd = now + (remaining ?? _timePeriod);
             ScheduleTimerLocked();
         }
     }
