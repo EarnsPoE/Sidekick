@@ -10,5 +10,11 @@ public interface IAuthenticationService
 
     Task InitializeHttpRequest(HttpRequestMessage request, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Records whether the trade website treated the last request as signed in. A valid token is not enough to know,
+    /// because the website can refuse the session.
+    /// </summary>
+    void SetSessionAccepted(bool isAccepted);
+
     Task Authenticate(bool reauthenticate = false, CancellationToken cancellationToken = default);
 }

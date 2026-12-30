@@ -12,6 +12,9 @@ public static class StartupExtensions
         services.TryAddTransient<TradeApiHandler>();
 
         services.AddHttpClient(TradeApiHandler.ClientName)
+            // The cookies saved from the login window are set on each request. The handler must not add the cookies it
+            // receives, such as the session the website starts for a request it considers signed out.
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { UseCookies = false })
             .AddHttpMessageHandler<TradeApiHandler>();
 
         services.TryAddSingleton<IItemTradeService, ItemTradeService>();

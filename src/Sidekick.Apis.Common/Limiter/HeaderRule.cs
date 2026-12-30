@@ -6,7 +6,8 @@ internal class HeaderRule
     string name,
     int currentHitCount,
     int maxHitCount,
-    int timePeriod
+    int timePeriod,
+    int restrictedSeconds
 )
 {
     public string Policy { get; init; } = policy;
@@ -18,6 +19,11 @@ internal class HeaderRule
     public int MaxHitCount { get; init; } = maxHitCount;
 
     public int TimePeriod { get; init; } = timePeriod;
+
+    /// <summary>
+    /// The number of seconds the server still refuses requests for, or 0 when the limit is not exceeded.
+    /// </summary>
+    public int RestrictedSeconds { get; init; } = restrictedSeconds;
 
     public override string ToString()
     {

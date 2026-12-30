@@ -100,7 +100,7 @@ public class AccountApiHandler
         }
         else
         {
-            logger.LogWarning("[PoeApiHandler] Request still failed after completing Cloudflare challenge: {StatusCode},\n{RequestHeaders}", retryResponse.StatusCode, request.Headers.ToString());
+            logger.LogWarning("[PoeApiHandler] Request still failed after completing Cloudflare challenge: {StatusCode}", retryResponse.StatusCode);
         }
 
         return retryResponse;
