@@ -9,6 +9,8 @@ public class League
 
     public required string Id { get; init; }
 
+    public string? TaiwanTradeId { get; init; }
+
     public required string Text { get; init; }
 
     public ScoutLeague? ScoutLeague { get; init; }

@@ -168,7 +168,19 @@
           },
           {
             "id": "armour.shield",
-            "text": "Escudo"
+            "text": "Cualquier escudo"
+          },
+          {
+            "id": "armour.towershield",
+            "text": "Escudo torre"
+          },
+          {
+            "id": "armour.targe",
+            "text": "Targe"
+          },
+          {
+            "id": "armour.crestshield",
+            "text": "Escudo her\u00E1ldico"
           },
           {
             "id": "armour.focus",

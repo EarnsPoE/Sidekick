@@ -5,10 +5,11 @@ using SharpHook.Providers;
 using Sidekick.Common.Platform.Clipboard;
 using Sidekick.Common.Platform.GameLogs;
 using Sidekick.Common.Platform.Input;
-using Sidekick.Common.Platform.Interprocess;
 using Sidekick.Common.Platform.Linux;
 using Sidekick.Common.Platform.Linux.Dependencies;
 using Sidekick.Common.Platform.Linux.Wayland;
+using Sidekick.Common.Platform.Linux.WebKit;
+using Sidekick.Common.Platform.MacOS;
 using WaylandClipboard = Sidekick.Common.Platform.Linux.Wayland.WaylandClipboard;
 
 namespace Sidekick.Common.Platform;
@@ -32,23 +33,21 @@ public static class PlatformOrchestrator
     public static bool IsLinux => OperatingSystem.IsLinux();
 
     /// <summary>
+    /// Gets a value indicating whether the current platform is macOS.
+    /// </summary>
+    [SupportedOSPlatformGuard(PlatformNames.MacOS)]
+    public static bool IsMacOS => OperatingSystem.IsMacOS();
+
+    /// <summary>
     /// Gets a value indicating whether the Wayland clipboard (wl-clipboard) should be used.
     /// True only on KDE Wayland when wl-clipboard is installed.
     /// </summary>
-    private static bool UseWaylandClipboard
-    {
-        get
-        {
-            if (!IsLinux) return false;
-            if (!WaylandSession.IsKde) return false;
-            return WaylandClipboard.IsInstalled;
-        }
-    }
+    private static bool UseWaylandClipboard => IsLinux && WaylandClipboard.IsUsed;
 
     /// <summary>
     /// Performs platform-specific initialization before the application starts.
-    /// On Linux, this sets environment variables for native libraries, initializes the Wayland session and selects the
-    /// backend SharpHook uses for the keyboard and mouse hooks.
+    /// On Linux, this sets environment variables for native libraries, initializes the Wayland session, selects the
+    /// backend SharpHook uses for the keyboard and mouse hooks and makes sure .NET sees when a program it started ended.
     /// Call this once at the very beginning of <c>Program.Main</c>, before building the app.
     /// </summary>
     public static void Initialize()
@@ -63,8 +62,10 @@ public static class PlatformOrchestrator
         WaylandSession.Initialize();
 
         // Must run before anything loads the SharpHook backend, which locks the mode.
-        var hookMode = LinuxHookMode.FromEnvironment(Environment.GetEnvironmentVariable(LinuxHookMode.EnvironmentVariable));
-        UioHookProvider.Instance.SetLinuxMode(hookMode);
+        UioHookProvider.Instance.SetLinuxMode(LinuxHookMode.Initialize());
+
+        // Must run before anything starts another program.
+        GLibChildWatch.Start();
     }
 
     /// <summary>
@@ -79,7 +80,7 @@ public static class PlatformOrchestrator
         services.TryAddTransient<IClipboardProvider, ClipboardProvider>();
         RegisterClipboardService(services);
 
-        services.TryAddSingleton<IInterprocessService, InterprocessService>();
+        RegisterInterprocessService(services);
         RegisterProcessProvider(services);
         RegisterHotkeyBlocker(services);
 
@@ -107,6 +108,22 @@ public static class PlatformOrchestrator
         }
     }
 
+    private static void RegisterInterprocessService(IServiceCollection services)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            services.TryAddSingleton<IInterprocessService, Windows.WindowsInterprocessService>();
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            services.TryAddSingleton<IInterprocessService, LinuxInterprocessService>();
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            services.TryAddSingleton<IInterprocessService, MacOSInterprocessService>();
+        }
+    }
+
     private static void RegisterProcessProvider(IServiceCollection services)
     {
         if (OperatingSystem.IsWindows())
@@ -121,17 +138,30 @@ public static class PlatformOrchestrator
             services.TryAddSingleton<LinuxProcessProvider>(serviceProvider =>
                 (LinuxProcessProvider)serviceProvider.GetRequiredService<IProcessProvider>());
         }
+        else if (OperatingSystem.IsMacOS())
+        {
+            services.AddSidekickInitializableService<IProcessProvider, MacOSProcessProvider>();
+            services.TryAddSingleton<MacOSProcessProvider>(serviceProvider =>
+                (MacOSProcessProvider)serviceProvider.GetRequiredService<IProcessProvider>());
+        }
     }
 
     private static void RegisterHotkeyBlocker(IServiceCollection services)
     {
         if (OperatingSystem.IsLinux())
         {
+            services.TryAddSingleton<KdeShortcuts>();
             services.TryAddSingleton<IHotkeyBlocker, Linux.LinuxHotkeyBlocker>();
+            services.AddSidekickInitializableService<KdeHotkeyService>();
+            services.AddSidekickInitializableService<KdeWheelService>();
         }
         else if (OperatingSystem.IsWindows())
         {
             services.TryAddSingleton<IHotkeyBlocker, Windows.WindowsHotkeyBlocker>();
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            services.TryAddSingleton<IHotkeyBlocker, MacOSHotkeyBlocker>();
         }
     }
 
@@ -145,6 +175,10 @@ public static class PlatformOrchestrator
         {
             services.TryAddSingleton<IBrowserProvider, LinuxBrowserProvider>();
         }
+        else if (OperatingSystem.IsMacOS())
+        {
+            services.TryAddSingleton<IBrowserProvider, MacOSBrowserProvider>();
+        }
     }
 
     private static void RegisterFolderProvider(IServiceCollection services)
@@ -157,6 +191,10 @@ public static class PlatformOrchestrator
         {
             services.TryAddSingleton<IFolderProvider, LinuxFolderProvider>();
         }
+        else if (OperatingSystem.IsMacOS())
+        {
+            services.TryAddSingleton<IFolderProvider, MacOSFolderProvider>();
+        }
     }
 
     private static void RegisterOverlayProvider(IServiceCollection services)
@@ -168,6 +206,12 @@ public static class PlatformOrchestrator
         else if (OperatingSystem.IsLinux())
         {
             services.TryAddSingleton<IOverlayProvider, LinuxOverlayProvider>();
+            services.TryAddSingleton<LinuxOverlayProvider>(serviceProvider =>
+                (LinuxOverlayProvider)serviceProvider.GetRequiredService<IOverlayProvider>());
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            services.TryAddSingleton<IOverlayProvider, MacOSOverlayProvider>();
         }
     }
 

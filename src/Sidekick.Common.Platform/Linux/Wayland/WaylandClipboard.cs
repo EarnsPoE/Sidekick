@@ -17,10 +17,25 @@ public class WaylandClipboard(ILogger<WaylandClipboard> logger) : ISystemClipboa
     public static bool IsInstalled => PathHelper.IsAvailable("wl-paste") && PathHelper.IsAvailable("wl-copy");
 
     /// <summary>
+    /// Gets a value indicating whether Sidekick uses wl-clipboard: on KDE Wayland, when it is installed.
+    /// </summary>
+    public static bool IsUsed => WaylandSession.IsKde && IsInstalled;
+
+    /// <summary>
     /// How long to wait for wl-paste or wl-copy before giving up, so a stuck command can't block a price check.
     /// Both answer within a few milliseconds.
     /// </summary>
     private static readonly TimeSpan CommandTimeout = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>
+    /// Gets the folder the AppImage runs from, or null outside the AppImage.
+    /// </summary>
+    internal string? AppDir { get; init; } = Environment.GetEnvironmentVariable("APPDIR");
+
+    /// <summary>
+    /// Gets the folder wl-copy and wl-paste are started from, or null to find them on the PATH. Tests use fake ones.
+    /// </summary>
+    internal string? CommandFolder { get; init; }
 
     /// <inheritdoc/>
     public async Task<string?> GetText()
@@ -45,7 +60,7 @@ public class WaylandClipboard(ILogger<WaylandClipboard> logger) : ISystemClipboa
 
             if (process.ExitCode != 0)
             {
-                logger.LogDebug("[Clipboard] wl-paste returned no text: {Error}", (await error).Trim());
+                logger.LogDebug("[Clipboard] wl-paste returned no text (exit code {ExitCode}): {Error}", process.ExitCode, (await error).Trim());
                 return null;
             }
 
@@ -64,34 +79,45 @@ public class WaylandClipboard(ILogger<WaylandClipboard> logger) : ISystemClipboa
     }
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// Throws when wl-copy fails, like xsel does: the clipboard would keep its previous text, and a price check would
+    /// show that item. The callers log the exception.
+    /// </remarks>
     public async Task SetText(string? text)
     {
+        // wl-copy keeps a background process that serves the text until the clipboard changes. Its output is not
+        // redirected, since that process would keep the pipes open and the wait below would never end.
+        var startInfo = CreateStartInfo("wl-copy", ["--type", "text/plain;charset=utf-8"]);
+        startInfo.RedirectStandardInput = true;
+
+        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("wl-copy did not start.");
+
         try
         {
-            // wl-copy keeps a background process that serves the text until the clipboard changes. Its output is not
-            // redirected, since that process would keep the pipes open and the wait below would never end.
-            var startInfo = CreateStartInfo("wl-copy", ["--type", "text/plain;charset=utf-8"]);
-            startInfo.RedirectStandardInput = true;
-
-            using var process = Process.Start(startInfo);
-            if (process == null)
-            {
-                return;
-            }
-
             await process.StandardInput.WriteAsync(text ?? string.Empty);
             process.StandardInput.Close();
+        }
+        catch (IOException)
+        {
+            // wl-copy exited before it read the text, like when it can't create its temporary folder. Its exit code
+            // below says so.
+        }
 
-            using var timeout = new CancellationTokenSource(CommandTimeout);
+        using var timeout = new CancellationTokenSource(CommandTimeout);
+        try
+        {
             await WaitForExit(process, timeout.Token);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException ex)
         {
-            logger.LogWarning("[Clipboard] wl-copy did not answer within {Timeout} ms.", CommandTimeout.TotalMilliseconds);
+            throw new InvalidOperationException($"wl-copy did not answer within {CommandTimeout.TotalMilliseconds} ms.", ex);
         }
-        catch (Exception ex)
+
+        // A failure before the text reaches the clipboard, like a missing temporary folder, exits with 1 and leaves the
+        // previous text in place.
+        if (process.ExitCode != 0)
         {
-            logger.LogError(ex, "[Clipboard] Failed to set the text value to the clipboard with wl-copy.");
+            throw new InvalidOperationException($"wl-copy failed with exit code {process.ExitCode}.");
         }
     }
 
@@ -112,15 +138,21 @@ public class WaylandClipboard(ILogger<WaylandClipboard> logger) : ISystemClipboa
         }
     }
 
-    private static ProcessStartInfo CreateStartInfo(string command, string[] arguments)
+    private ProcessStartInfo CreateStartInfo(string command, string[] arguments)
     {
-        var startInfo = new ProcessStartInfo(command, arguments)
+        var startInfo = new ProcessStartInfo(CommandFolder == null ? command : Path.Combine(CommandFolder, command), arguments)
         {
             UseShellExecute = false,
         };
 
         // Avalonia replaces WAYLAND_DISPLAY with a fake value, see WaylandSession.
         startInfo.Environment["WAYLAND_DISPLAY"] = WaylandSession.Display;
+
+        // wl-copy and wl-paste come from the system, so they must not load the AppImage's older libraries.
+        if (!string.IsNullOrEmpty(AppDir))
+        {
+            XdgOpen.RemoveAppImageVariables(startInfo.Environment, AppDir);
+        }
 
         return startInfo;
     }

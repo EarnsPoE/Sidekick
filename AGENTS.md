@@ -7,7 +7,7 @@ This file documents the architectural decisions and coding conventions for the S
 The solution is organized into three layers:
 
 - **`Sidekick.Common`** — Shared abstractions and interfaces only. No implementations. Contains interfaces (`IProcessProvider`, `IClipboardProvider`, etc.), base types, extension methods on `IServiceCollection`, and cross-cutting concerns (cache). Interfaces of services that differ per platform (`IBrowserProvider`, `IFolderProvider`, etc.) live in its `Platform/` folder.
-- **`Sidekick.Common.*`** — Infrastructure implementations. Platform-specific code (Windows/Linux), settings, dialogs, database, and UI abstractions live here. Each project extends `Sidekick.Common` with concrete implementations.
+- **`Sidekick.Common.*`** — Infrastructure implementations. Platform-specific code (Windows/Linux/macOS), settings, dialogs, database, and UI abstractions live here. Each project extends `Sidekick.Common` with concrete implementations.
 - **`Sidekick.Game.*`** — Domain logic. Item parsing, trade filters, price checking, and game-specific providers.
 - **`Sidekick.Apis.*`** — External API clients. Each API (PoeWiki, PoeNinja, PoePriceInfo, etc.) has its own project to keep dependencies isolated.
 - **`Sidekick.Modules.*`** — Feature modules. Each module (Items, Chat, Logs, Wealth, etc.) is self-contained with its own `StartupExtensions.cs`, localization resources, and keybind handlers.
@@ -24,17 +24,18 @@ The platform layer (`Sidekick.Common.Platform`) provides OS-specific implementat
 
 ### Platform Isolation
 
-- **Windows-only code** lives in `Sidekick.Common.Platform/Windows/`. This includes P/Invoke wrappers (`DllImport/`) and Windows-specific implementations (`Processes/WindowsProcessProvider.cs`, `WindowsHotkeyBlocker.cs`, `WindowsOverlayProvider.cs`).
-- **Linux-only code** lives in `Sidekick.Common.Platform/Linux/`. This includes `LinuxProcessProvider`, `LinuxHotkeyBlocker`, `LinuxOverlayProvider`, `LinuxDependencyChecker`, and the `X11/` and `Wayland/` (`WaylandSession`, `WaylandClipboard`) subfolders.
-- **X11 wrapper isolation** — All X11 interactions are encapsulated in `Linux/X11/`: `X11Connection.cs` (display connection, window tracking, held modifiers), `Xlib.cs` (P/Invoke wrappers for libX11), and `Libc.cs` (P/Invoke wrappers for libc functions like poll, pipe, setenv). The X11 layer is pure — it knows nothing about Sidekick's hotkey format or the game. Sidekick-specific services (`LinuxHotkeyBlocker`, `LinuxOverlayProvider`, `LinuxProcessProvider`) depend on `X11Connection`, not on raw X11 calls. Hotkey modifier names to X11 modifier mask mapping lives inside `LinuxHotkeyBlocker`, not in the X11 layer.
-- **Cross-platform code** lives at the root of the platform layer or in feature-specific folders (`Clipboard/`, `Input/`, `GameLogs/`, `Interprocess/`).
-- **Never scatter platform-specific code** across the shared abstractions project (`Sidekick.Common`). If a type is Linux-only or Windows-only, it belongs in `Sidekick.Common.Platform`.
+- **Windows-only code** lives in `Sidekick.Common.Platform/Windows/`. This includes P/Invoke wrappers (`DllImport/`) and Windows-specific implementations (`Processes/WindowsProcessProvider.cs`, `WindowsHotkeyBlocker.cs`, `WindowsOverlayProvider.cs`, `WindowsInterprocessService.cs`).
+- **Linux-only code** lives in `Sidekick.Common.Platform/Linux/`. This includes `LinuxProcessProvider`, `LinuxInterprocessService`, `LinuxHotkeyBlocker`, `KdeHotkeyService`, `KdeWheelService`, `LinuxOverlayProvider`, `LinuxDependencyChecker`, and the `X11/` and `Wayland/` (`WaylandSession`, `WaylandClipboard`, `KdeShortcuts`, `QtKeys`) subfolders.
+- **macOS-only code** lives in `Sidekick.Common.Platform/MacOS/`. This includes `MacOSProcessProvider`, `MacOSOverlayProvider`, `MacOSInterprocessService`, `MacOSHotkeyBlocker`, `MacOSBrowserProvider` and `MacOSFolderProvider`. AppKit is called through the Objective-C runtime, and those P/Invokes stay in the `AppKit/` subfolder.
+- **X11 wrapper isolation** — All X11 interactions are encapsulated in `Linux/X11/`: `X11Connection.cs` (display connection, window tracking, held modifiers, keyboard layout), `Xlib.cs` (P/Invoke wrappers for libX11), and `Libc.cs` (P/Invoke wrappers for libc functions like poll, pipe, setenv). The X11 layer is pure — it knows nothing about Sidekick's hotkey format or the game. Sidekick-specific services (`LinuxHotkeyBlocker`, `KdeHotkeyService`, `KdeWheelService`, `LinuxOverlayProvider`, `LinuxProcessProvider`) depend on `X11Connection`, not on raw X11 calls. Hotkey modifier names to X11 modifier mask mapping lives inside `LinuxHotkeyBlocker`, not in the X11 layer.
+- **Cross-platform code** lives at the root of the platform layer or in feature-specific folders (`Clipboard/`, `Input/`, `GameLogs/`).
+- **Never scatter platform-specific code** across the shared abstractions project (`Sidekick.Common`). If a type is Linux-only, Windows-only or macOS-only, it belongs in `Sidekick.Common.Platform`.
 
 ### Platform-Specific Service Pattern
 
 When a service behaves differently on each platform, define an interface and provide platform-specific implementations:
-- **`IHotkeyBlocker`** — On Windows, `WindowsHotkeyBlocker` is a no-op (the global hook blocks hotkeys). On Linux, nothing blocks the hotkeys (the hook can only watch keys); `LinuxHotkeyBlocker` leaves the modifiers the user still holds out of simulated keys. It needs no startup, so it isn't an `IInitializableService`.
-- **`IOverlayProvider`** — Keeps the overlay above the game. On Windows, `WindowsOverlayProvider` is a no-op (the overlay's Topmost does it). On Linux, `LinuxOverlayProvider` uses `X11Connection` to mark the overlay as one of the game's dialogs, or as a KDE on-screen display when the game is a native Wayland window. It needs no startup, so it isn't an `IInitializableService`.
+- **`IHotkeyBlocker`** — On Windows and macOS, `WindowsHotkeyBlocker` and `MacOSHotkeyBlocker` are no-ops (the global hook blocks hotkeys). On Linux, `LinuxHotkeyBlocker` leaves the modifiers the user still holds out of simulated keys. It needs no startup, so it isn't an `IInitializableService`. The hook can only watch keys on Linux, so on KDE Wayland the Linux-only `KdeHotkeyService` keeps the hotkeys from the game as KDE global shortcuts; on other desktops they also reach the game. On KDE, in Proton's Wayland mode, the default XRecord hook doesn't see the wheel, so the Linux-only `KdeWheelService` reads it from `/dev/input` when the user has access.
+- **`IOverlayProvider`** — Keeps the overlay above the game. On Windows, `WindowsOverlayProvider` is a no-op (the overlay's Topmost does it). On Linux, `LinuxOverlayProvider` uses `X11Connection` to mark the overlay as one of the game's dialogs, or as a KDE on-screen display when the game is a native Wayland window. On macOS, `MacOSOverlayProvider` lets the overlay join the game's fullscreen space, and gives the focus back to the game after a focused overlay closes. It needs no startup, so it isn't an `IInitializableService`.
 - The orchestrator registers the correct implementation based on the platform.
 - When one platform needs a different implementation of an existing service, move the current implementation into the other platform's folder (e.g. `Windows/`), add the new one in its own folder, keep the interface in `Sidekick.Common/Platform/`, and register by platform in the orchestrator. Moving existing code is fine.
 - Don't inherit from another platform's implementation, don't add `protected virtual` hooks to override it, and don't use `services.Replace`. Each implementation stands alone and implements the interface.
@@ -43,9 +44,9 @@ When a service behaves differently on each platform, define an interface and pro
 
 All platform detection, initialization, and service selection is centralized in `PlatformOrchestrator`:
 
-- **`PlatformOrchestrator.Initialize()`** — Call this once at the start of `Program.Main`, before building the app. It performs all platform-specific startup (e.g., setting environment variables for native libraries on Linux, initializing the Wayland session, selecting SharpHook's Linux backend, which has to happen before any SharpHook call). It's a no-op on non-Linux platforms.
+- **`PlatformOrchestrator.Initialize()`** — Call this once at the start of `Program.Main`, before building the app. It performs all platform-specific startup (e.g., setting environment variables for native libraries on Linux, initializing the Wayland session, selecting SharpHook's Linux backend, which has to happen before any SharpHook call, and keeping GLib's SIGCHLD handler installed (`GLibChildWatch`), which has to happen before any process is started). It's a no-op on non-Linux platforms.
 - **`PlatformOrchestrator.AddSidekickCommonPlatform()`** — Registers all platform-specific services in DI. There is no separate `StartupExtensions.cs` in the platform layer.
-- Use `PlatformOrchestrator.IsWindows` or `PlatformOrchestrator.IsLinux` for platform checks.
+- Use `PlatformOrchestrator.IsWindows`, `PlatformOrchestrator.IsLinux` or `PlatformOrchestrator.IsMacOS` for platform checks.
 - Avoid inline `OperatingSystem.IsLinux()` checks in registration code — delegate to the orchestrator.
 
 ### Platform Attribute Marking
@@ -53,12 +54,13 @@ All platform detection, initialization, and service selection is centralized in 
 Mark platform-specific types with `[SupportedOSPlatform]` so the build catches unguarded calls:
 - `[SupportedOSPlatform(PlatformNames.Windows)]` for Windows-only code.
 - `[SupportedOSPlatform(PlatformNames.Linux)]` for Linux-only code.
+- `[SupportedOSPlatform(PlatformNames.MacOS)]` for macOS-only code.
 - `PlatformNames` constants live in `Sidekick.Common/Platform/PlatformNames.cs` and are shared by both projects.
 
 ### X11 vs Wayland Boundary
 
 The clipboard layer abstracts X11 and Wayland behind `ISystemClipboard`:
-- `TextCopyClipboard` is the default (Windows, and Linux via xsel), unless `WaylandClipboard` applies.
+- `TextCopyClipboard` is the default (Windows, macOS, and Linux via xsel), unless `WaylandClipboard` applies.
 - `WaylandClipboard` is Linux-only (`Linux/Wayland/`), used only on KDE Wayland when wl-clipboard is installed.
 - `ClipboardProvider` orchestrates clipboard operations without knowing about X11 or Wayland details.
 
@@ -161,6 +163,7 @@ Use `SidekickApplicationType.SupportsKeybinds()` and `SupportsAuthentication()` 
 
 - Use fixture classes (e.g., `ParserFixture`) to share setup across test classes.
 - Keep test data in dedicated collection files (e.g., `Poe2Collections.cs`, `Poe2EnglishFixtures.cs`).
+- In parser tests, use `ParserFixture.AssertHasStat` to assert a parsed stat's category, normalized text, and values rather than checking `Item.Stats` directly.
 
 ## Localization
 
@@ -194,7 +197,18 @@ Use `SidekickApplicationType.SupportsKeybinds()` and `SupportsAuthentication()` 
 - `Sidekick.Avalonia` hosts the Blazor UI via Avalonia WebView. `Program.cs` calls `PlatformOrchestrator.Initialize()` at the start of `Main` to perform all platform-specific setup (e.g., setting `WEBKIT_DISABLE_DMABUF_RENDERER` on Linux and initializing the Wayland session).
 - `PlatformOrchestrator.Initialize()` is the single entry point for platform startup. Call it before building the app. It's a no-op on non-Linux platforms.
 - Linux dependency checking lives in `Linux/LinuxDependencyChecker.cs` in `Sidekick.Common.Platform` — it checks for `xsel` and WebKitGTK, and generates install commands for Arch, Debian/Ubuntu, and Fedora. The `LinuxDependenciesWindow` in Avalonia displays the missing dependencies with copy buttons for the install commands.
-- Native methods for platform-specific operations are split by library: Windows P/Invokes live in `Windows/DllImport/` (`User32.cs`, `EventLoop.cs`, `Dwmapi.cs`), while Linux native P/Invokes are in `Linux/X11/` (`Xlib.cs` for libX11 and `Libc.cs` for libc functions like poll, pipe, read, write, close, setenv). `PathHelper` at the root of the platform layer provides cross-platform PATH searching using `Path.PathSeparator`.
+- Native methods for platform-specific operations are split by library: Windows P/Invokes live in `Windows/DllImport/` (`User32.cs`, `EventLoop.cs`, `Dwmapi.cs`), while Linux native P/Invokes are in `Linux/X11/` (`Xlib.cs` for libX11 and `Libc.cs` for libc functions like poll, pipe, read, write, close, setenv) and `Linux/WebKit/` (GLib and WebKitGTK). `PathHelper` at the root of the platform layer provides cross-platform PATH searching using `Path.PathSeparator`.
+
+## Release Workflow Recovery
+
+The release workflow (`.github/workflows/release.yml`) normally uses Release Drafter to prepare a draft. If its `Release - Notes` step fails while fetching a commit comparison (for example, `Comparison.diff: not_available`), use version-matched manual notes instead of repeatedly retrying the same comparison:
+
+1. Read the intended version from the workflow's `Version` step. Create `.github/release-notes/v<version>.txt` on the branch that will be used to dispatch the release (for example, `.github/release-notes/v2026.12.5.txt`). The filename must match the version output exactly, and the file must contain non-empty Markdown release notes.
+2. Curate the complete notes for the release range from merged PR metadata. Include the PRs that should ship and omit only the unwanted PR; do not move the comparison baseline past a PR in the middle of the range, since that also drops earlier changes.
+3. Commit the notes file, then dispatch the release workflow for that same branch. Confirm the `Version` step still reports the version used in the filename. The workflow checks for that exact file, creates a draft from it, and skips Release Drafter; without a matching file, the normal Release Drafter path remains in effect.
+4. Do not create a draft manually before dispatching. `Release - Delete unpublished` runs first and deletes unpublished drafts; the workflow then creates the manual-notes draft and the Windows/Linux build jobs upload their assets to it. Review the notes and assets, then publish the release when ready.
+
+Keep manual notes version-specific: a file for one version does not change note generation for later versions, which continue to use Release Drafter unless their own matching notes file is present.
 
 ## Git and Commits
 
