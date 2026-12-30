@@ -24,11 +24,10 @@ public class ItemTradeServiceTests
     /// Search requests and trade links must use the same site-specific league ID without changing setup data.
     /// </summary>
     [Theory]
-    [InlineData("zh", "Conquerors of Wraeclast", "pathofexile.tw", "瓦爾克拉斯征服者", "https://pathofexile.tw/trade2/search/")]
-    [InlineData("zh", "HC Conquerors of Wraeclast", "pathofexile.tw", "專家模式 瓦爾克拉斯征服者", "https://pathofexile.tw/trade2/search/")]
-    // Fork: English PoE 2 trade links open on pathofexile2.com (see GameLanguageEn.Poe2TradeSearchBaseUrl).
-    [InlineData("en", "Conquerors of Wraeclast", "www.pathofexile.com", "Conquerors of Wraeclast", "https://pathofexile2.com/trade/search/poe2/")]
-    public async Task UsesTradeSiteLeagueIdAsync(string languageCode, string leagueId, string host, string tradeId, string linkBase)
+    [InlineData("zh", "Conquerors of Wraeclast", "pathofexile.tw", "瓦爾克拉斯征服者")]
+    [InlineData("zh", "HC Conquerors of Wraeclast", "pathofexile.tw", "專家模式 瓦爾克拉斯征服者")]
+    [InlineData("en", "Conquerors of Wraeclast", "www.pathofexile.com", "Conquerors of Wraeclast")]
+    public async Task UsesTradeSiteLeagueIdAsync(string languageCode, string leagueId, string host, string tradeId)
     {
         var configuration = Options.Create(new SidekickConfiguration { ApplicationType = SidekickApplicationType.Test });
         var settings = new TestSettingsService(configuration);
@@ -53,7 +52,7 @@ public class ItemTradeServiceTests
         Assert.Equal("query-id", result.Id);
         Assert.Equal(HttpMethod.Post, handler.Method);
         Assert.Equal($"https://{host}/api/trade2/search/{Uri.EscapeDataString(tradeId)}", handler.Uri?.AbsoluteUri);
-        Assert.Equal($"{linkBase}{Uri.EscapeDataString(tradeId)}/query-id", link.AbsoluteUri);
+        Assert.Equal($"https://{host}/trade2/search/{Uri.EscapeDataString(tradeId)}/query-id", link.AbsoluteUri);
     }
 
     private sealed class TradeRequestHandler : HttpMessageHandler
