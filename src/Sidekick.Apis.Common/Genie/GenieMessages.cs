@@ -3,7 +3,7 @@ using Sidekick.Apis.Common.Limiter;
 
 namespace Sidekick.Apis.Common.Genie;
 
-// The interface is specified in EarnsPoE/PoE-Pricing-Genie, docs/sdd/traffic/sidekick-searches/design.md.
+// The interface is described in GENIE_LIMITS.md.
 
 internal record GenieAddress(int Version, int Port, string? Token);
 
