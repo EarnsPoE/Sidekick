@@ -168,7 +168,19 @@
           },
           {
             "id": "armour.shield",
-            "text": "Boucliers"
+            "text": "Boucliers (tous)"
+          },
+          {
+            "id": "armour.towershield",
+            "text": "Pavois"
+          },
+          {
+            "id": "armour.targe",
+            "text": "Targe"
+          },
+          {
+            "id": "armour.crestshield",
+            "text": "\u00C9cu"
           },
           {
             "id": "armour.focus",

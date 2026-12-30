@@ -37,14 +37,14 @@ public class PriceCheckItemKeybindHandler
     ];
 
     /// <summary>
-    /// On Linux, also valid while the overlay has focus, like after it was moved, so the game doesn't have to be clicked
-    /// first.
+    /// On Linux and macOS, also valid while the overlay has focus, like after it was moved, so the game doesn't
+    /// have to be clicked first.
     /// </summary>
-    public override bool IsValid(string _) => processProvider.IsPathOfExileInFocus || (OperatingSystem.IsLinux() && viewLocator.IsFocused(SidekickViewType.Overlay));
+    public override bool IsValid(string _) => processProvider.IsPathOfExileInFocus || (!PlatformOrchestrator.IsWindows && viewLocator.IsFocused(SidekickViewType.Overlay));
 
     public override async Task Execute(string keybind)
     {
-        if (!processProvider.IsPathOfExileInFocus)
+        if (!PlatformOrchestrator.IsWindows && !processProvider.IsPathOfExileInFocus)
         {
             // A second press while the first one waits for the focus would copy into the wrong window.
             if (Interlocked.Exchange(ref isFocusingGame, 1) == 1)
@@ -71,8 +71,8 @@ public class PriceCheckItemKeybindHandler
         if (text == null)
         {
             // Copy failures on Linux usually come from the setup (like KDE's Remote Control permission), so the page explains them.
-            // The global hook can't block the key on Linux, so the game already received it.
-            if (OperatingSystem.IsLinux())
+            // The key isn't sent on to the game: it already received it, or KDE keeps it from the game on purpose.
+            if (PlatformOrchestrator.IsLinux)
             {
                 viewLocator.Open(SidekickViewType.Overlay, "/item/copy-failed");
                 return;
