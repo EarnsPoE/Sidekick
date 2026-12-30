@@ -33,15 +33,17 @@ public sealed class TradeSessionTests : IDisposable
     private readonly List<string?> receivedCookies = [];
     private readonly HttpListener server = new();
     private readonly string serverUrl;
+    private string tradeBaseUrl;
     private readonly ServiceProvider services;
     private Dictionary<string, string> browserCookies = [];
-    private string[] browserPages = ["https://www.pathofexile.com/my-account"];
+    private string[] browserPages = ["/trade2"];
     private Uri? openedUri;
     private Uri? completedUri;
 
     public TradeSessionTests()
     {
         serverUrl = StartServer();
+        tradeBaseUrl = serverUrl + "trade2/";
         _ = Serve();
 
         var settingsService = new Mock<ISettingsService>();
@@ -52,7 +54,7 @@ public sealed class TradeSessionTests : IDisposable
             .Returns(Task.CompletedTask);
 
         var language = new Mock<IGameLanguage>();
-        language.SetupGet(x => x.Poe2TradeBaseUrl).Returns("https://www.pathofexile.com/trade2/");
+        language.Setup(x => x.GetTradeBaseUrl(GameType.Poe2)).Returns(() => tradeBaseUrl);
         var currentLanguage = new Mock<ICurrentGameLanguage>();
         currentLanguage.SetupGet(x => x.Language).Returns(language.Object);
 
@@ -74,7 +76,7 @@ public sealed class TradeSessionTests : IDisposable
             openedUri = args.Uri;
             var page = browserPages
                 .Prepend(args.Uri.ToString())
-                .Select(x => new BrowserDialogProvider.ShouldCompleteArgs(new Uri(x), browserCookies, null, false))
+                .Select(x => new BrowserDialogProvider.ShouldCompleteArgs(new Uri(args.Uri, x), browserCookies, null, false))
                 .FirstOrDefault(args.ShouldComplete);
             args.TaskCompletion.SetResult(new BrowserDialogProvider.Result(page?.Uri, page != null, "test", page == null ? [] : browserCookies, null));
             completedUri = page?.Uri;
@@ -144,11 +146,53 @@ public sealed class TradeSessionTests : IDisposable
         Assert.Equal(AuthenticationState.Unauthenticated, await Authentication.GetCurrentState());
 
         // The old token must not complete the window before the user went through the login page.
-        browserPages = ["https://www.pathofexile.com/login/steam", "https://steamcommunity.com/openid", "https://www.pathofexile.com/my-account"];
+        browserPages = ["/login/steam", "https://steamcommunity.com/openid", "/trade2"];
         await SignIn();
-        Assert.Equal("/login", openedUri?.AbsolutePath);
-        Assert.Equal("/my-account", completedUri?.AbsolutePath);
+        Assert.Equal("/login?redir=%2Ftrade2", openedUri?.PathAndQuery);
+        Assert.Equal("/trade2", completedUri?.AbsolutePath);
         Assert.Equal(AuthenticationState.Authenticated, await Authentication.GetCurrentState());
+    }
+
+    [Fact]
+    public async Task ShowsSignedOutWhenAnEarlierVersionSavedOnlyTheToken()
+    {
+        await SignIn();
+        await using (var dbContext = new SidekickDbContext(services.GetRequiredService<DbContextOptions<SidekickDbContext>>()))
+        {
+            await dbContext.HttpClientCookies.Where(x => x.Name == "POESESSID").ExecuteDeleteAsync();
+        }
+
+        Assert.Equal(AuthenticationState.Unauthenticated, await Authentication.GetCurrentState());
+    }
+
+    [Fact]
+    public async Task CancelledSignInKeepsThePreviousSession()
+    {
+        var completingPages = browserPages;
+        browserPages = [];
+        await SignIn();
+        Assert.Equal(AuthenticationState.Unauthenticated, await Authentication.GetCurrentState());
+
+        browserPages = completingPages;
+        await SignIn();
+        browserPages = [];
+        await SignIn();
+        Assert.Equal(AuthenticationState.Authenticated, await Authentication.GetCurrentState());
+    }
+
+    [Fact]
+    public async Task OtherWebsitesDoNotGetTheSession()
+    {
+        tradeBaseUrl = "https://www.pathofexile.com/trade2/";
+        await SignIn();
+        using var sameWebsite = new HttpRequestMessage(HttpMethod.Get, "https://fr.pathofexile.com/api/trade2/search");
+        using var otherWebsite = new HttpRequestMessage(HttpMethod.Get, "https://poe.kakaogames.com/api/trade2/search");
+
+        await Authentication.InitializeHttpRequest(sameWebsite);
+        await Authentication.InitializeHttpRequest(otherWebsite);
+
+        Assert.Contains("POESESSID=account", sameWebsite.Headers.GetValues("Cookie").Single());
+        Assert.False(otherWebsite.Headers.Contains("Cookie"));
     }
 
     [Fact]
@@ -165,6 +209,7 @@ public sealed class TradeSessionTests : IDisposable
         await waiting.WaitAsync(TimeSpan.FromSeconds(10));
         await Search().WaitAsync(TimeSpan.FromSeconds(10));
         Assert.Equal(3, receivedCookies.Count);
+        Assert.Contains("POESESSID=account", receivedCookies[1]);
     }
 
     [Fact]

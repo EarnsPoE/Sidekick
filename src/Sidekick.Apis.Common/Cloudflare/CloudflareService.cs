@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Sidekick.Common.Dialogs;
 using Sidekick.Common.Settings;
@@ -11,7 +12,7 @@ public class CloudflareService
     ILogger<CloudflareService> logger
 ) : ICloudflareService
 {
-    private Dictionary<string, Task<bool>> PendingChallenges { get; } = [];
+    private ConcurrentDictionary<string, Task<bool>> PendingChallenges { get; } = [];
 
     public Task<bool> Challenge(string clientName, Uri? uri = null, CancellationToken cancellationToken = default)
     {
@@ -28,8 +29,12 @@ public class CloudflareService
             return challenge;
         }
 
-        PendingChallenges.Add(clientName, OpenBrowser(clientName, uri, cancellationToken));
-        return PendingChallenges[clientName];
+        challenge = OpenBrowser(clientName, uri, cancellationToken);
+        PendingChallenges[clientName] = challenge;
+
+        // The clearance expires, so a later request can need a new challenge.
+        _ = challenge.ContinueWith(_ => PendingChallenges.TryRemove(clientName, out var _), TaskScheduler.Default);
+        return challenge;
     }
 
     private bool ShouldComplete(BrowserDialogProvider.ShouldCompleteArgs args)

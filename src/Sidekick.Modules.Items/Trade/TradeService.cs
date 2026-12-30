@@ -71,7 +71,8 @@ public class TradeService
         }
         catch (SidekickException e)
         {
-            ResultError = e.Message;
+            // The details say what the user can do, such as how long to wait for a rate limit.
+            ResultError = string.Join(" ", e.AdditionalInformation.Prepend(e.Message).Where(x => !string.IsNullOrEmpty(x)));
         }
 
         IsLoading = false;

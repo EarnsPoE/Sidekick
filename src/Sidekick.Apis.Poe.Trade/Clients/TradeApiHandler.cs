@@ -35,10 +35,6 @@ public class TradeApiHandler
         var limitHandler = limitProvider.Get(ClientName);
         ThrowIfBlocked(limitHandler);
 
-        request.Headers.TryAddWithoutValidation("X-Powered-By", "Sidekick");
-        await cloudflareService.InitializeHttpRequest(ClientName, request, cancellationToken);
-        await authenticationService.InitializeHttpRequest(request);
-
         apiStateProvider.Update(ClientName, ApiState.Throttled);
 
         using var lease = await limitHandler.Lease(cancellationToken: cancellationToken);
@@ -46,6 +42,10 @@ public class TradeApiHandler
 
         // The request that was sent while this one waited can have exceeded the limit.
         ThrowIfBlocked(limitHandler);
+
+        // The cookies are read after the wait, since the user can sign in meanwhile.
+        request.Headers.TryAddWithoutValidation("X-Powered-By", "Sidekick");
+        await InitializeCookies(request, cancellationToken);
 
         var response = await base.SendAsync(request, cancellationToken);
         response = await HandleRedirect(request, response, cancellationToken);
@@ -63,6 +63,12 @@ public class TradeApiHandler
         if (response.IsSuccessStatusCode) return response;
 
         throw new ApiErrorException();
+    }
+
+    private async Task InitializeCookies(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        await cloudflareService.InitializeHttpRequest(ClientName, request, cancellationToken);
+        await authenticationService.InitializeHttpRequest(request, cancellationToken);
     }
 
     private static void ThrowIfBlocked(LimitHandler limitHandler)
@@ -151,7 +157,7 @@ public class TradeApiHandler
         }
 
         // Retry the request with new cookies
-        await cloudflareService.InitializeHttpRequest(ClientName, request, cancellationToken);
+        await InitializeCookies(request, cancellationToken);
 
         var retryResponse = await base.SendAsync(request, cancellationToken);
         if (retryResponse.IsSuccessStatusCode)

@@ -25,6 +25,11 @@ internal class AuthenticationService
 {
     private const string CookieTokenName = "POETOKEN";
 
+    /// <summary>
+    /// The website the user signed in to. Some languages use the website of another company, which must not get the session.
+    /// </summary>
+    private const string SettingsHostName = "PoeTradeHost";
+
     private const string LoginPath = "/login";
 
     private const string SettingsTokenName = "PoeTradeToken";
@@ -41,7 +46,11 @@ internal class AuthenticationService
 
         var bearerToken = await settingsService.GetStringAsync(SettingsTokenName);
         if (bearerToken == null || IsSessionRefused) return AuthenticationState.Unauthenticated;
-        return !IsTokenExpired(bearerToken) ? AuthenticationState.Authenticated : AuthenticationState.Unauthenticated;
+        if (IsTokenExpired(bearerToken)) return AuthenticationState.Unauthenticated;
+
+        // Earlier versions saved the token without the session, which the website treats as signed out.
+        var hasSession = await browserDialogProvider.HasSession(TradeApiHandler.ClientName) && await IsSignInWebsite(await GetTradeUri());
+        return hasSession ? AuthenticationState.Authenticated : AuthenticationState.Unauthenticated;
     }
 
     public async Task<DateTimeOffset?> GetExpiration()
@@ -58,6 +67,26 @@ internal class AuthenticationService
     {
         var cookieString = await browserDialogProvider.GetCookieString(TradeApiHandler.ClientName, cancellationToken);
         request.AddOrUpdateCookie(cookieString);
+
+        if (!await IsSignInWebsite(request.RequestUri))
+        {
+            request.RemoveCookies(CookieTokenName, BrowserDialogProvider.SessionCookieName);
+        }
+    }
+
+    private async Task<bool> IsSignInWebsite(Uri? uri)
+    {
+        var signInHost = await settingsService.GetStringAsync(SettingsHostName);
+        return uri != null && !string.IsNullOrEmpty(signInHost) && GetWebsite(uri.Host).Equals(GetWebsite(signInHost), StringComparison.OrdinalIgnoreCase);
+
+        // Every language of pathofexile.com has its own subdomain, and they share the session.
+        static string GetWebsite(string host) => string.Join('.', host.Split('.').TakeLast(2));
+    }
+
+    private async Task<Uri> GetTradeUri()
+    {
+        var game = await settingsService.GetGameAsync();
+        return new Uri(currentGameLanguage.Language.GetTradeBaseUrl(game));
     }
 
     public void SetSessionAccepted(bool isAccepted)
@@ -75,34 +104,47 @@ internal class AuthenticationService
         {
             logger.LogInformation("[AuthenticationService] Authentication already in progress, waiting for it to finish.");
             await AuthenticateTask;
+            return;
         }
 
         logger.LogInformation("[AuthenticationService] Starting authentication process.");
-        var task = OpenBrowserWindow();
-        AuthenticateTask = task;
-        OnStateChanged?.Invoke();
+        try
+        {
+            var task = OpenBrowserWindow();
+            AuthenticateTask = task;
+            OnStateChanged?.Invoke();
 
-        var result = await task;
-        await browserDialogProvider.SaveCookies(TradeApiHandler.ClientName, result, cancellationToken, includeSession: true);
+            var result = await task;
+            if (!result.Success)
+            {
+                logger.LogInformation("[AuthenticationService] The sign-in was cancelled. Keeping the previous session.");
+                return;
+            }
 
-        await settingsService.SetAsync(SettingsTokenName, result.Cookies.GetValueOrDefault(CookieTokenName));
-        IsSessionRefused = false;
-        if (result.Success) limiterProvider.Get(TradeApiHandler.ClientName).ResetRules();
-        AuthenticateTask = null;
-        OnStateChanged?.Invoke();
+            await browserDialogProvider.SaveCookies(TradeApiHandler.ClientName, result, cancellationToken, includeSession: true);
+            await settingsService.SetAsync(SettingsTokenName, result.Cookies.GetValueOrDefault(CookieTokenName));
+            await settingsService.SetAsync(SettingsHostName, result.Uri?.Host);
+            IsSessionRefused = false;
+            limiterProvider.Get(TradeApiHandler.ClientName).ResetRules();
+        }
+        finally
+        {
+            AuthenticateTask = null;
+            OnStateChanged?.Invoke();
+        }
     }
 
     private async Task<BrowserDialogProvider.Result> OpenBrowserWindow()
     {
-        var game = await settingsService.GetGameAsync();
-        var url = game == GameType.Poe1 ? currentGameLanguage.Language.PoeTradeBaseUrl : currentGameLanguage.Language.Poe2TradeBaseUrl;
-        var builder = new UriBuilder(url);
-
-        // The token of a refused session can still be valid, which would complete the window with the same session before
-        // the user can sign in. The login page only leads elsewhere once the user has a working session.
-        var requireLogin = IsSessionRefused;
-        if (requireLogin) builder.Path = LoginPath;
-
+        // The browser can still hold a valid token without a signed in session. On the trade page, that would complete the
+        // window before the user can sign in. The login page only leads elsewhere once the user has a working session.
+        // It is the link of the trade page itself, which returns to the trade page after the login.
+        var tradeUri = await GetTradeUri();
+        var builder = new UriBuilder(tradeUri)
+        {
+            Path = LoginPath,
+            Query = "redir=" + Uri.EscapeDataString(tradeUri.AbsolutePath.TrimEnd('/')),
+        };
         var authenticationLink = builder.ToString();
         return await browserDialogProvider.OpenBrowserWindow(new Uri(authenticationLink), ShouldComplete);
 
@@ -110,7 +152,7 @@ internal class AuthenticationService
         {
             if (!args.Cookies.TryGetValue(CookieTokenName, out var token)) return false;
 
-            if (requireLogin && (args.Uri?.Host != builder.Host || args.Uri.AbsolutePath.StartsWith(LoginPath, StringComparison.OrdinalIgnoreCase))) return false;
+            if (args.Uri?.Host != builder.Host || args.Uri.AbsolutePath.StartsWith(LoginPath, StringComparison.OrdinalIgnoreCase)) return false;
 
             return !IsTokenExpired(token);
         }

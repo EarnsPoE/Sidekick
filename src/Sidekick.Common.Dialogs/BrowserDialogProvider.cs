@@ -99,6 +99,15 @@ public class BrowserDialogProvider
         }
     }
 
+    /// <summary>
+    /// Whether a website login saved a session for the client.
+    /// </summary>
+    public async Task<bool> HasSession(string clientName, CancellationToken cancellationToken = default)
+    {
+        await using var dbContext = new SidekickDbContext(dbContextOptions);
+        return await dbContext.HttpClientCookies.AnyAsync(x => x.ClientName == clientName && x.Name == SessionCookieName, cancellationToken);
+    }
+
     public async Task<string> GetCookieString(string clientName, CancellationToken cancellationToken)
     {
         await using var dbContext = new SidekickDbContext(dbContextOptions);

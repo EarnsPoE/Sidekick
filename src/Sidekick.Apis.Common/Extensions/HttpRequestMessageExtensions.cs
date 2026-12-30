@@ -58,6 +58,23 @@ public static class HttpRequestMessageExtensions
         request.Headers.Add("Cookie", mergedCookieHeaderValue);
     }
 
+    /// <summary>
+    /// Removes cookies from the Cookie header of an HttpRequestMessage.
+    /// </summary>
+    public static void RemoveCookies(this HttpRequestMessage request, params string[] cookieNames)
+    {
+        if (!request.Headers.TryGetValues("Cookie", out var values)) return;
+
+        var cookies = ParseCookieStringToDictionary(values.FirstOrDefault() ?? string.Empty);
+        foreach (var cookieName in cookieNames)
+        {
+            cookies.Remove(cookieName);
+        }
+
+        request.Headers.Remove("Cookie");
+        if (cookies.Count > 0) request.Headers.Add("Cookie", string.Join("; ", cookies.Select(x => $"{x.Key}={x.Value}")));
+    }
+
     private static Dictionary<string, string> ParseCookieStringToDictionary(string rawCookieString)
     {
         var parsedCookiesCollection = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

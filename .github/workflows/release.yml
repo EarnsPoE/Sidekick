@@ -305,8 +305,8 @@ jobs:
             channel="macos-$arch"
             RUNTIME="osx-$arch" ./scripts/build-macos-app.sh
 
-            vpk download github --repoUrl https://github.com/Sidekick-Poe/Sidekick --channel "$channel" || echo "First release for this channel, skipping download."
+            vpk download github --repoUrl https://github.com/${{ github.repository }} --channel "$channel" || echo "First release for this channel, skipping download."
             # Velopack adds files to the app, so it signs it again, with VPK_SIGN_APP_IDENTITY.
             vpk pack --packId Sidekick --packVersion "$VERSION" --packDir publish/Sidekick.app --mainExe Sidekick --channel "$channel" --runtime "osx-$arch" --releaseNotes "$releaseNotesPath"
-            vpk upload github --repoUrl https://github.com/Sidekick-Poe/Sidekick --channel "$channel" --merge --releaseName "Sidekick v$VERSION" --tag "v$VERSION" --token "$GITHUB_TOKEN"
+            vpk upload github --repoUrl https://github.com/${{ github.repository }} --channel "$channel" --merge --releaseName "Sidekick v$VERSION" --tag "v$VERSION" --token "$GITHUB_TOKEN"
           done
