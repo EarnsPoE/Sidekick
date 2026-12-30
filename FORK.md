@@ -15,6 +15,7 @@ how to test without the game, and what still needs a check in game.
 | Alt+M opens the poe2db modifier page for the hovered item's base | Settings > Game > "Open the item class modifiers on poe2db" |
 | Unidentified tier filter | Price check, misc filters ("Unidentified Tier") |
 | Trade sign-in keeps the account session, "signed in" shows only while the trade site accepts it, and no search is sent during a rate limit lockout | Price check |
+| Trade requests share their rate limits with PoE Pricing Genie: while a Genie that supports it is running, its governor checks GGG's last reported counts before each request. Without it, Sidekick uses its own limiter. A lockout is remembered after a restart | Settings > Game > "Share trade search limits with PoE Pricing Genie" (on by default); the limit tooltip on the price check shows whether limits are shared |
 | Stat data overrides (`data/poe2/overrides/<lang>/stats.json`) | See `data/poe2/overrides/README.md` |
 
 ## Getting a build
@@ -47,6 +48,8 @@ This runs every test project. The ones that matter for new features:
 - **Parser tests** for affixes (English and French), corruption, category picker, unidentified tier, overrides. These
   check the request for the open affix modes (`weight2`) and the unidentified tier filter once checked.
 - **Component tests** (bUnit, `tests/Sidekick.Modules.Tests`) for the open affix filter and the stat filter chip.
+- **Trade session and Genie tests** (`tests/Sidekick.Modules.Tests/Trade`) run the real trade client against a local website
+  and a local Genie.
 - **Handler tests**: the advanced copy setting drives `Copy(withAlt:)`; the Alt+M default is skipped when it clashes
   with another keybind.
 

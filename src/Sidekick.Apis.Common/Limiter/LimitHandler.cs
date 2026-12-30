@@ -34,6 +34,40 @@ public class LimitHandler(ILogger logger)
     /// </summary>
     public TimeSpan? BlockedFor => BlockedUntil - DateTimeOffset.UtcNow is { } remaining && remaining > TimeSpan.Zero ? remaining : null;
 
+    /// <summary>
+    /// Whether the limits are shared with another app that uses the same IP address.
+    /// </summary>
+    public LimitSharing Sharing { get; private set; }
+
+    /// <summary>
+    /// Whether the user signed in since the last request that was admitted by the other app. The limits it knows for
+    /// Sidekick are then obsolete.
+    /// </summary>
+    public bool IsNewSignIn { get; set; }
+
+    public void SetSharing(LimitSharing sharing)
+    {
+        if (Sharing == sharing) return;
+
+        Sharing = sharing;
+        OnChange?.Invoke();
+    }
+
+    /// <summary>
+    /// Continues a lockout that was seen before the app was restarted.
+    /// </summary>
+    public void RestoreBlockedUntil(DateTimeOffset blockedUntil)
+    {
+        lock (rulesLock)
+        {
+            if (BlockedUntil is { } current && current >= blockedUntil) return;
+
+            BlockedUntil = blockedUntil;
+        }
+
+        OnChange?.Invoke();
+    }
+
     public async ValueTask<LimitLease> Lease(CancellationToken cancellationToken = default)
     {
         var leases = new List<RateLimitLease>();
@@ -65,26 +99,48 @@ public class LimitHandler(ILogger logger)
             }
 
             Rules = [];
+            IsNewSignIn = true;
         }
 
         OnChange?.Invoke();
     }
 
-    public void HandleResponse(HttpResponseMessage response)
+    /// <summary>
+    /// Updates the limits with those the server announced.
+    /// </summary>
+    /// <param name="response">The response of the server.</param>
+    /// <param name="isLeased">Whether the request was counted by <see cref="Lease"/>.</param>
+    public void HandleResponse(HttpResponseMessage response, bool isLeased = true)
     {
         lock (rulesLock)
         {
-            UpdateRules(response);
+            var now = DateTimeOffset.UtcNow;
+            var limits = GetLimitsFromHeader(response).ToList();
+            var retryAfter = response.StatusCode == HttpStatusCode.TooManyRequests
+                ? response.Headers.RetryAfter?.Delta ?? response.Headers.RetryAfter?.Date - now ?? TimeSpan.Zero
+                : TimeSpan.Zero;
+            UpdateRules(limits, now, retryAfter, isLeased);
         }
 
         // Notify listeners that snapshot may have changed due to new response headers
         OnChange?.Invoke();
     }
 
-    private void UpdateRules(HttpResponseMessage response)
+    /// <summary>
+    /// Updates the limits with those another app knows.
+    /// </summary>
+    public void ApplyMeasuredLimits(IReadOnlyList<MeasuredLimit> limits)
     {
-        var now = DateTimeOffset.UtcNow;
-        var headerRules = GetRulesFromHeader().ToList();
+        lock (rulesLock)
+        {
+            UpdateRules(limits, DateTimeOffset.UtcNow, TimeSpan.Zero, isLeased: false);
+        }
+
+        OnChange?.Invoke();
+    }
+
+    private void UpdateRules(IReadOnlyList<MeasuredLimit> headerRules, DateTimeOffset now, TimeSpan retryAfter, bool isLeased)
+    {
         UpdateBlockedUntil();
 
         // The server announces every rule of a policy, so the rules it no longer announces are obsolete. This happens when
@@ -110,9 +166,10 @@ public class LimitHandler(ILogger logger)
             rule.Limiter.UpdateFromServer(headerRule.CurrentHitCount, now, remaining);
         }
 
+        // A lease counts the request for every rule, but the server counted it only for the rules it announced.
         foreach (var rule in rules)
         {
-            if (!headerRules.Any(x => IsSameRule(rule, x)))
+            if (isLeased && !headerRules.Any(x => IsSameRule(rule, x)))
             {
                 rule.Limiter.UpdateFromServer(Math.Max(0, rule.CurrentHitCount - 1), now);
             }
@@ -122,7 +179,7 @@ public class LimitHandler(ILogger logger)
 
         return;
 
-        static bool IsSameRule(LimitRule rule, HeaderRule headerRule) => rule.Name == headerRule.Name
+        static bool IsSameRule(LimitRule rule, MeasuredLimit headerRule) => rule.Name == headerRule.Name
                                                                          && rule.Policy == headerRule.Policy
                                                                          && rule.TimePeriod == headerRule.TimePeriod
                                                                          && rule.MaxHitCount == headerRule.MaxHitCount;
@@ -130,54 +187,50 @@ public class LimitHandler(ILogger logger)
         void UpdateBlockedUntil()
         {
             var blockedFor = TimeSpan.FromSeconds(headerRules.Select(x => x.RestrictedSeconds).DefaultIfEmpty(0).Max());
-            if (response.StatusCode == HttpStatusCode.TooManyRequests)
-            {
-                var retryAfter = response.Headers.RetryAfter?.Delta ?? response.Headers.RetryAfter?.Date - now ?? TimeSpan.Zero;
-                if (retryAfter > blockedFor) blockedFor = retryAfter;
-            }
+            if (retryAfter > blockedFor) blockedFor = retryAfter;
 
             if (blockedFor <= TimeSpan.Zero) return;
 
             BlockedUntil = now + blockedFor;
             logger.LogWarning("[LimitHandler] A rate limit was exceeded. No request is sent until {blockedUntil}.", BlockedUntil.Value.ToLocalTime());
         }
+    }
 
-        IEnumerable<HeaderRule> GetRulesFromHeader()
+    private static IEnumerable<MeasuredLimit> GetLimitsFromHeader(HttpResponseMessage response)
+    {
+        // Determine policy for this response. If absent, group under a default policy key.
+        var policy = response.Headers.TryGetValues("X-Rate-Limit-Policy", out var policyHeader)
+            ? policyHeader.FirstOrDefault() ?? "default"
+            : "default";
+
+        if (response.Headers.TryGetValues("X-Rate-Limit-Rules", out var headerRuleNames))
         {
-            // Determine policy for this response. If absent, group under a default policy key.
-            var policy = response.Headers.TryGetValues("X-Rate-Limit-Policy", out var policyHeader)
-                ? policyHeader.FirstOrDefault() ?? "default"
-                : "default";
-
-            if (response.Headers.TryGetValues("X-Rate-Limit-Rules", out var headerRuleNames))
+            var ruleNames = headerRuleNames.First().Split(',', StringSplitOptions.TrimEntries);
+            foreach (var ruleName in ruleNames)
             {
-                var ruleNames = headerRuleNames.First().Split(',', StringSplitOptions.TrimEntries);
-                foreach (var ruleName in ruleNames)
+                if (!response.Headers.TryGetValues($"X-Rate-Limit-{ruleName}", out var headerRule)
+                    || !response.Headers.TryGetValues($"X-Rate-Limit-{ruleName}-State", out var headerRuleState))
                 {
-                    if (!response.Headers.TryGetValues($"X-Rate-Limit-{ruleName}", out var headerRule)
-                        || !response.Headers.TryGetValues($"X-Rate-Limit-{ruleName}-State", out var headerRuleState))
+                    continue;
+                }
+
+                var definitions = headerRule.First().Split(',');
+                var states = headerRuleState.First().Split(',');
+                for (var i = 0; i < Math.Min(definitions.Length, states.Length); i++)
+                {
+                    var definitionParts = definitions[i].Split(':');
+                    var stateParts = states[i].Split(':');
+                    if (definitionParts.Length != 3
+                        || !int.TryParse(definitionParts[0], out var maxHitCount)
+                        || !int.TryParse(definitionParts[1], out var timePeriod)
+                        || stateParts.Length != 3
+                        || !int.TryParse(stateParts[0], out var currentHitCount)
+                        || !int.TryParse(stateParts[2], out var restrictedSeconds))
                     {
                         continue;
                     }
 
-                    var definitions = headerRule.First().Split(',');
-                    var states = headerRuleState.First().Split(',');
-                    for (var i = 0; i < Math.Min(definitions.Length, states.Length); i++)
-                    {
-                        var definitionParts = definitions[i].Split(':');
-                        var stateParts = states[i].Split(':');
-                        if (definitionParts.Length != 3
-                            || !int.TryParse(definitionParts[0], out var maxHitCount)
-                            || !int.TryParse(definitionParts[1], out var timePeriod)
-                            || stateParts.Length != 3
-                            || !int.TryParse(stateParts[0], out var currentHitCount)
-                            || !int.TryParse(stateParts[2], out var restrictedSeconds))
-                        {
-                            continue;
-                        }
-
-                        yield return new HeaderRule(policy, ruleName, currentHitCount, maxHitCount, timePeriod, restrictedSeconds);
-                    }
+                    yield return new MeasuredLimit(policy, ruleName, currentHitCount, maxHitCount, timePeriod, restrictedSeconds);
                 }
             }
         }

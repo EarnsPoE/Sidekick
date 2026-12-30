@@ -300,4 +300,10 @@
   <data name="Last_Updated" xml:space="preserve">
       <value>Last Updated</value>
   </data>
+  <data name="Api_Limits_Shared" xml:space="preserve">
+      <value>Shared with PoE Pricing Genie</value>
+  </data>
+  <data name="Api_Limits_NotShared" xml:space="preserve">
+      <value>Not shared: PoE Pricing Genie is not available</value>
+  </data>
 </root>

@@ -21,6 +21,7 @@ public static class StartupExtensions
         services.SetSidekickDefaultSetting(SettingKeys.KeyOpenPriceCheck, "Ctrl+D");
         services.SetSidekickDefaultSetting(SettingKeys.PriceCheckPredictionEnabled, true);
         services.SetSidekickDefaultSetting(SettingKeys.PriceCheckAdvancedCopy, true);
+        services.SetSidekickDefaultSetting(SettingKeys.TradeShareLimitsWithGenie, true);
 
         return services;
     }

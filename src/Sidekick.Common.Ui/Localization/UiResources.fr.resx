@@ -264,4 +264,10 @@
   <data name="Last_Updated" xml:space="preserve">
       <value>Dernière mise à jour</value>
   </data>
+  <data name="Api_Limits_Shared" xml:space="preserve">
+      <value>Partagées avec PoE Pricing Genie</value>
+  </data>
+  <data name="Api_Limits_NotShared" xml:space="preserve">
+      <value>Non partagées : PoE Pricing Genie n'est pas disponible</value>
+  </data>
 </root>

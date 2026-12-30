@@ -33,6 +33,14 @@
                     </div>
                     <div class="border-stone-700 border-t"></div>
                     <div class="font-bold">@Resources.Api_RateLimits</div>
+                    @if (LimitHandler?.Sharing == LimitSharing.Shared)
+                    {
+                        <div class="text-xs text-neutral-400 whitespace-nowrap">@Resources.Api_Limits_Shared</div>
+                    }
+                    else if (LimitHandler?.Sharing == LimitSharing.NotShared)
+                    {
+                        <div class="text-xs text-yellow-500 whitespace-nowrap">@Resources.Api_Limits_NotShared</div>
+                    }
                     @foreach (var rule in CurrentRules)
                     {
                         <div

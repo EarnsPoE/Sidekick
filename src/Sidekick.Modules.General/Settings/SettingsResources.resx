@@ -153,4 +153,10 @@
   <data name="ItemOverlay_AdvancedCopy_Tooltip" xml:space="preserve">
       <value>Adds the prefix, suffix and corruption details of each modifier, which the open prefix/suffix filters need.</value>
   </data>
+  <data name="ItemOverlay_ShareLimits" xml:space="preserve">
+      <value>Share trade search limits with PoE Pricing Genie</value>
+  </data>
+  <data name="ItemOverlay_ShareLimits_Tooltip" xml:space="preserve">
+      <value>While Genie is running, it checks the remaining trade searches before each request, so both apps stay within the same limit.</value>
+  </data>
 </root>

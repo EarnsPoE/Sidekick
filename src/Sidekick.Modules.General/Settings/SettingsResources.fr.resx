@@ -153,4 +153,10 @@
   <data name="ItemOverlay_AdvancedCopy_Tooltip" xml:space="preserve">
       <value>Ajoute les détails de préfixe, de suffixe et de corruption de chaque modificateur, nécessaires aux filtres d'affixes libres.</value>
   </data>
+  <data name="ItemOverlay_ShareLimits" xml:space="preserve">
+      <value>Partager les limites de recherche avec PoE Pricing Genie</value>
+  </data>
+  <data name="ItemOverlay_ShareLimits_Tooltip" xml:space="preserve">
+      <value>Quand Genie est ouvert, il vérifie les recherches restantes avant chaque requête, afin que les deux applications respectent la même limite.</value>
+  </data>
 </root>
