@@ -42,10 +42,10 @@ public class TradeApiHandler
         apiStateProvider.Update(ClientName, ApiState.Throttled);
 
         using var lease = await limitHandler.Lease(cancellationToken: cancellationToken);
+        apiStateProvider.Update(ClientName, ApiState.Working);
 
         // The request that was sent while this one waited can have exceeded the limit.
         ThrowIfBlocked(limitHandler);
-        apiStateProvider.Update(ClientName, ApiState.Working);
 
         var response = await base.SendAsync(request, cancellationToken);
         response = await HandleRedirect(request, response, cancellationToken);

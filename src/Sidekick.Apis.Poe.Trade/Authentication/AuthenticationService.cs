@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.Extensions.Logging;
 using Sidekick.Apis.Common.Extensions;
+using Sidekick.Apis.Common.Limiter;
 using Sidekick.Apis.Poe.Trade.Clients;
 using Sidekick.Common.Dialogs;
 using Sidekick.Common.Settings;
@@ -18,10 +19,13 @@ internal class AuthenticationService
     ISettingsService settingsService,
     ILogger<AuthenticationService> logger,
     BrowserDialogProvider browserDialogProvider,
-    ICurrentGameLanguage currentGameLanguage
+    ICurrentGameLanguage currentGameLanguage,
+    ApiLimiterProvider limiterProvider
 ) : IAuthenticationService
 {
     private const string CookieTokenName = "POETOKEN";
+
+    private const string LoginPath = "/login";
 
     private const string SettingsTokenName = "PoeTradeToken";
 
@@ -83,6 +87,7 @@ internal class AuthenticationService
 
         await settingsService.SetAsync(SettingsTokenName, result.Cookies.GetValueOrDefault(CookieTokenName));
         IsSessionRefused = false;
+        if (result.Success) limiterProvider.Get(TradeApiHandler.ClientName).ResetRules();
         AuthenticateTask = null;
         OnStateChanged?.Invoke();
     }
@@ -92,12 +97,20 @@ internal class AuthenticationService
         var game = await settingsService.GetGameAsync();
         var url = game == GameType.Poe1 ? currentGameLanguage.Language.PoeTradeBaseUrl : currentGameLanguage.Language.Poe2TradeBaseUrl;
         var builder = new UriBuilder(url);
+
+        // The token of a refused session can still be valid, which would complete the window with the same session before
+        // the user can sign in. The login page only leads elsewhere once the user has a working session.
+        var requireLogin = IsSessionRefused;
+        if (requireLogin) builder.Path = LoginPath;
+
         var authenticationLink = builder.ToString();
         return await browserDialogProvider.OpenBrowserWindow(new Uri(authenticationLink), ShouldComplete);
 
         bool ShouldComplete(BrowserDialogProvider.ShouldCompleteArgs args)
         {
             if (!args.Cookies.TryGetValue(CookieTokenName, out var token)) return false;
+
+            if (requireLogin && (args.Uri?.Host != builder.Host || args.Uri.AbsolutePath.StartsWith(LoginPath, StringComparison.OrdinalIgnoreCase))) return false;
 
             return !IsTokenExpired(token);
         }

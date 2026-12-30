@@ -148,7 +148,8 @@ public partial class BrowserWindow : BaseWindow
 
         if (cookieManager != null)
         {
-            return BrowserDialogProvider.FlattenCookies(await cookieManager.GetCookiesAsync(), WebView.Source);
+            // The requested uri is used, because an OAuth login ends on another website.
+            return BrowserDialogProvider.FlattenCookies(await cookieManager.GetCookiesAsync(), args.Uri);
         }
 
         return cookieDictionary;

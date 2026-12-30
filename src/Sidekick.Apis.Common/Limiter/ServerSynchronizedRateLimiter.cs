@@ -11,6 +11,9 @@ public sealed class ServerSynchronizedRateLimiter : RateLimiter
     private DateTimeOffset _windowEnd;
     private System.Threading.Timer? _timer;
 
+    // Completed when the limit no longer applies, so that waiting requests continue instead of waiting for its window.
+    private readonly TaskCompletionSource _disposed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     public event Action? OnChange;
 
     public ServerSynchronizedRateLimiter(int maxHitCount, TimeSpan timePeriod)
@@ -83,7 +86,7 @@ public sealed class ServerSynchronizedRateLimiter : RateLimiter
         {
             RefreshWindow(DateTimeOffset.UtcNow);
 
-            if (permitCount <= 0)
+            if (permitCount <= 0 || _disposed.Task.IsCompleted)
             {
                 return new ServerSynchronizedRateLimitLease(true, 0, null);
             }
@@ -128,7 +131,11 @@ public sealed class ServerSynchronizedRateLimiter : RateLimiter
         {
             try
             {
-                await Task.Delay(delay, cancellationToken);
+                await _disposed.Task.WaitAsync(delay, cancellationToken);
+            }
+            catch (TimeoutException)
+            {
+                // The window ended.
             }
             catch (TaskCanceledException)
             {
@@ -144,18 +151,19 @@ public sealed class ServerSynchronizedRateLimiter : RateLimiter
 
     protected override void Dispose(bool disposing)
     {
-        // Clean up timer
-        var timer = _timer;
-        if (timer != null)
+        lock (_lock)
         {
+            _disposed.TrySetResult();
+            _timer?.Dispose();
             _timer = null;
-            timer.Dispose();
         }
     }
 
     private void ScheduleTimerLocked()
     {
         // assumes lock is held by caller (constructor is single-threaded too)
+        if (_disposed.Task.IsCompleted) return;
+
         var due = _windowEnd - DateTimeOffset.UtcNow;
         if (due < TimeSpan.Zero) due = TimeSpan.Zero;
 

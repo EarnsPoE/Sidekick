@@ -6,6 +6,9 @@ namespace Sidekick.Apis.Common.Limiter;
 
 public class LimitHandler(ILogger logger)
 {
+    // A sign-in can reset the rules while the response of an earlier request is handled.
+    private readonly object rulesLock = new();
+
     public event Action? OnChange;
 
     private ConcurrencyLimiter ConcurrencyLimiter { get; } = new(new ConcurrencyLimiterOptions()
@@ -48,7 +51,37 @@ public class LimitHandler(ILogger logger)
         };
     }
 
+    /// <summary>
+    /// Forgets the limits, since a sign-in changes them. Otherwise, requests would wait for the old limits, and the new
+    /// ones are only known after a request. A lockout stays, because the server applies it to the IP address.
+    /// </summary>
+    public void ResetRules()
+    {
+        lock (rulesLock)
+        {
+            foreach (var rule in Rules)
+            {
+                rule.Dispose();
+            }
+
+            Rules = [];
+        }
+
+        OnChange?.Invoke();
+    }
+
     public void HandleResponse(HttpResponseMessage response)
+    {
+        lock (rulesLock)
+        {
+            UpdateRules(response);
+        }
+
+        // Notify listeners that snapshot may have changed due to new response headers
+        OnChange?.Invoke();
+    }
+
+    private void UpdateRules(HttpResponseMessage response)
     {
         var now = DateTimeOffset.UtcNow;
         var headerRules = GetRulesFromHeader().ToList();
@@ -86,9 +119,6 @@ public class LimitHandler(ILogger logger)
         }
 
         Rules = rules;
-
-        // Notify listeners that snapshot may have changed due to new response headers
-        OnChange?.Invoke();
 
         return;
 

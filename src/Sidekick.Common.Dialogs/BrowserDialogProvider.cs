@@ -78,27 +78,24 @@ public class BrowserDialogProvider
     }
 
     /// <summary>
-    /// Flattens the cookies of a browser, which holds cookies for many websites, into a single value per name. When
-    /// websites use the same name, the cookie that the browser would send to the uri wins.
+    /// Flattens the cookies of a browser into a single value per name. The browser also holds the cookies of other
+    /// websites, such as the ones used to log in, which must not be saved or sent to the website of the uri.
     /// </summary>
-    public static Dictionary<string, string> FlattenCookies(IEnumerable<Cookie> cookies, Uri? uri)
+    public static Dictionary<string, string> FlattenCookies(IEnumerable<Cookie> cookies, Uri uri)
     {
         var result = new Dictionary<string, string>();
-        foreach (var cookie in cookies.OrderBy(x => GetDomainMatch(x.Domain)))
+        foreach (var cookie in cookies.Where(x => IsMatch(x.Domain)).OrderBy(x => x.Domain.TrimStart('.').Length))
         {
             result[cookie.Name] = cookie.Value;
         }
 
         return result;
 
-        int GetDomainMatch(string cookieDomain)
+        bool IsMatch(string cookieDomain)
         {
             var domain = cookieDomain.TrimStart('.');
-            if (uri == null || domain.Length == 0) return 0;
-
-            var isMatch = uri.Host.Equals(domain, StringComparison.OrdinalIgnoreCase)
-                          || uri.Host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase);
-            return isMatch ? domain.Length : 0;
+            return uri.Host.Equals(domain, StringComparison.OrdinalIgnoreCase)
+                   || uri.Host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase);
         }
     }
 

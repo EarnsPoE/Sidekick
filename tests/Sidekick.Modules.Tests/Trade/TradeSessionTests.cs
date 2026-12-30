@@ -35,6 +35,9 @@ public sealed class TradeSessionTests : IDisposable
     private readonly string serverUrl;
     private readonly ServiceProvider services;
     private Dictionary<string, string> browserCookies = [];
+    private string[] browserPages = ["https://www.pathofexile.com/my-account"];
+    private Uri? openedUri;
+    private Uri? completedUri;
 
     public TradeSessionTests()
     {
@@ -66,8 +69,16 @@ public sealed class TradeSessionTests : IDisposable
         using var dbContext = new SidekickDbContext(services.GetRequiredService<DbContextOptions<SidekickDbContext>>());
         dbContext.Database.EnsureCreated();
 
-        services.GetRequiredService<BrowserDialogProvider>().Opened += args => args.TaskCompletion.SetResult(
-            new BrowserDialogProvider.Result(args.Uri, true, "test", browserCookies, null));
+        services.GetRequiredService<BrowserDialogProvider>().Opened += args =>
+        {
+            openedUri = args.Uri;
+            var page = browserPages
+                .Prepend(args.Uri.ToString())
+                .Select(x => new BrowserDialogProvider.ShouldCompleteArgs(new Uri(x), browserCookies, null, false))
+                .FirstOrDefault(args.ShouldComplete);
+            args.TaskCompletion.SetResult(new BrowserDialogProvider.Result(page?.Uri, page != null, "test", page == null ? [] : browserCookies, null));
+            completedUri = page?.Uri;
+        };
     }
 
     private IAuthenticationService Authentication => services.GetRequiredService<IAuthenticationService>();
@@ -132,8 +143,28 @@ public sealed class TradeSessionTests : IDisposable
         await Search();
         Assert.Equal(AuthenticationState.Unauthenticated, await Authentication.GetCurrentState());
 
+        // The old token must not complete the window before the user went through the login page.
+        browserPages = ["https://www.pathofexile.com/login/steam", "https://steamcommunity.com/openid", "https://www.pathofexile.com/my-account"];
         await SignIn();
+        Assert.Equal("/login", openedUri?.AbsolutePath);
+        Assert.Equal("/my-account", completedUri?.AbsolutePath);
         Assert.Equal(AuthenticationState.Authenticated, await Authentication.GetCurrentState());
+    }
+
+    [Fact]
+    public async Task SignInReleasesARequestThatWaitsForTheOldLimit()
+    {
+        responses.Enqueue(x => AddLimits(x, "Ip", SignedOutLimit, "300:21600:0"));
+        await Search();
+
+        var waiting = Search();
+        await Task.Delay(200);
+        Assert.False(waiting.IsCompleted);
+
+        await SignIn();
+        await waiting.WaitAsync(TimeSpan.FromSeconds(10));
+        await Search().WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(3, receivedCookies.Count);
     }
 
     [Fact]
@@ -187,19 +218,19 @@ public sealed class TradeSessionTests : IDisposable
     }
 
     [Fact]
-    public void PrefersTheCookieOfTheWebsite()
+    public void KeepsOnlyTheCookiesOfTheWebsite()
     {
         Cookie[] cookies =
         [
             new("POESESSID", "right", "/", ".pathofexile.com"),
             new("POESESSID", "wrong", "/", ".pathofexile2.com"),
-            new("other", "kept", "/", "example.com"),
+            new("other", "dropped", "/", "steamcommunity.com"),
         ];
 
         var result = BrowserDialogProvider.FlattenCookies(cookies, new Uri("https://www.pathofexile.com/trade2"));
 
-        Assert.Equal("right", result["POESESSID"]);
-        Assert.Equal("kept", result["other"]);
+        var cookie = Assert.Single(result);
+        Assert.Equal("right", cookie.Value);
     }
 
     public void Dispose()

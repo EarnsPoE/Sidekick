@@ -75,6 +75,11 @@ public class ItemTradeService
 
             return result.Result.Where(x => x != null).ToList()!;
         }
+        catch (SidekickException ex) when (ex is not ApiErrorException)
+        {
+            // Has a specific message, such as the time left in a lockout.
+            throw;
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, $"[Trade API] Exception thrown when fetching trade API listings from Query {queryId}.");
