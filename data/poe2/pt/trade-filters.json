@@ -132,7 +132,7 @@
           },
           {
             "id": "weapon.staff",
-            "text": "Equipe"
+            "text": "Cajado"
           },
           {
             "id": "weapon.rod",
@@ -168,7 +168,19 @@
           },
           {
             "id": "armour.shield",
-            "text": "Escudo"
+            "text": "Qualquer Escudo"
+          },
+          {
+            "id": "armour.towershield",
+            "text": "Escudo Torre\u00E3o"
+          },
+          {
+            "id": "armour.targe",
+            "text": "Tarja"
+          },
+          {
+            "id": "armour.crestshield",
+            "text": "Escudo-bras\u00E3o"
           },
           {
             "id": "armour.focus",

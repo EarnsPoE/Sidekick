@@ -168,7 +168,19 @@
           },
           {
             "id": "armour.shield",
-            "text": "\u76FE"
+            "text": "\u4EFB\u4F55\u76FE\u724C"
+          },
+          {
+            "id": "armour.towershield",
+            "text": "\u5854\u76FE"
+          },
+          {
+            "id": "armour.targe",
+            "text": "\u5713\u76FE"
+          },
+          {
+            "id": "armour.crestshield",
+            "text": "\u7D0B\u7AE0\u76FE"
           },
           {
             "id": "armour.focus",
