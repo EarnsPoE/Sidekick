@@ -7,7 +7,6 @@
     "[ ] RequiresLevelFilter: Level",
     "[ ] CorruptedFilter: Corrupted",
     "[ ] TwiceCorruptedFilter: Twice Corrupted",
-    "[ ] SplitFilter: Split",
     "[ ] FracturedFilter: Fractured",
     "[ ] DesecratedFilter: Desecrated",
     "[ ] SanctifiedFilter: Sanctified",
@@ -31,15 +30,12 @@
           "filters": [
             {
               "id": "implicit.stat_1810482573",
-              "value": {
-                "disabled": false
-              }
+              "value": {}
             },
             {
               "id": "explicit.stat_388617051",
               "value": {
-                "min": -21,
-                "disabled": false
+                "min": -21
               }
             }
           ]
@@ -56,9 +52,6 @@
         "misc_filters": {
           "filters": {
             "corrupted": {
-              "option": "false"
-            },
-            "split": {
               "option": "false"
             },
             "desecrated": {

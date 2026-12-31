@@ -6,7 +6,6 @@
     "[ ] ItemLevelFilter: Item Level",
     "[ ] CorruptedFilter: Corrupted",
     "[ ] TwiceCorruptedFilter: Twice Corrupted",
-    "[ ] SplitFilter: Split",
     "[ ] FracturedFilter: Fractured",
     "[ ] DesecratedFilter: Desecrated",
     "[ ] SanctifiedFilter: Sanctified",
@@ -30,8 +29,7 @@
             {
               "id": "sanctum.stat_1583320325",
               "value": {
-                "min": 8,
-                "disabled": false
+                "min": 8
               }
             }
           ]
@@ -48,9 +46,6 @@
         "misc_filters": {
           "filters": {
             "corrupted": {
-              "option": "false"
-            },
-            "split": {
               "option": "false"
             },
             "desecrated": {

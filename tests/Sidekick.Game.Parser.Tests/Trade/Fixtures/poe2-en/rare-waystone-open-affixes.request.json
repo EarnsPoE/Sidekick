@@ -11,7 +11,6 @@
     "[ ] ItemLevelFilter: Item Level",
     "[ ] CorruptedFilter: Corrupted",
     "[ ] TwiceCorruptedFilter: Twice Corrupted",
-    "[ ] SplitFilter: Split",
     "[ ] FracturedFilter: Fractured",
     "[ ] DesecratedFilter: Desecrated",
     "[ ] SanctifiedFilter: Sanctified",
@@ -38,9 +37,6 @@
             "corrupted": {
               "option": "false"
             },
-            "split": {
-              "option": "false"
-            },
             "desecrated": {
               "option": "false"
             },
@@ -55,8 +51,7 @@
         "map_filters": {
           "filters": {
             "map_tier": {
-              "min": 15,
-              "disabled": false
+              "min": 15
             }
           }
         }

@@ -5,13 +5,12 @@
     "[ ] QualityFilter: Quality",
     "[ ] EnergyShieldFilter: Energy Shield",
     "[ ] RunicWardFilter: Runic Ward",
-    "[x] ItemLevelFilter: Item Level",
     "[ ] Poe2SocketCountFilter: Sockets",
+    "[x] ItemLevelFilter: Item Level",
     "[ ] RequiresLevelFilter: Level",
     "[ ] RequiresIntelligenceFilter: Intelligence",
     "[ ] CorruptedFilter: Corrupted",
     "[ ] TwiceCorruptedFilter: Twice Corrupted",
-    "[ ] SplitFilter: Split",
     "[ ] FracturedFilter: Fractured",
     "[ ] DesecratedFilter: Desecrated",
     "[ ] SanctifiedFilter: Sanctified",
@@ -39,17 +38,13 @@
         "type_filters": {
           "filters": {
             "ilvl": {
-              "min": 82,
-              "disabled": false
+              "min": 82
             }
           }
         },
         "misc_filters": {
           "filters": {
             "corrupted": {
-              "option": "false"
-            },
-            "split": {
               "option": "false"
             },
             "desecrated": {
