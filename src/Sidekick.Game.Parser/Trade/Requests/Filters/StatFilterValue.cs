@@ -12,14 +12,12 @@ public class StatFilterValue
 
     public StatFilterValue(IntPropertyFilter filter)
     {
-        Disabled = !filter.Checked;
         Min = filter.Min;
         Max = filter.Max;
     }
 
     public StatFilterValue(DoublePropertyFilter filter)
     {
-        Disabled = !filter.Checked;
         Min = filter.Min;
         Max = filter.Max;
     }
@@ -51,8 +49,6 @@ public class StatFilterValue
     public double? Min { get; set; }
 
     public double? Max { get; set; }
-
-    public bool Disabled { get; set; }
 
     /// <summary>
     /// The weight of the stat in a weighted sum group (weight2). Left out of every other request.

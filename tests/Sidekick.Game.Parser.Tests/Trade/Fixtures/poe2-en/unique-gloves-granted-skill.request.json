@@ -4,13 +4,12 @@
     "[ ] QualityFilter: Quality",
     "[ ] EvasionRatingFilter: Evasion Rating",
     "[ ] EnergyShieldFilter: Energy Shield",
-    "[ ] ItemLevelFilter: Item Level",
     "[ ] Poe2SocketCountFilter: Sockets",
+    "[ ] ItemLevelFilter: Item Level",
     "[ ] RequiresLevelFilter: Level",
     "[ ] RequiresDexterityFilter: Dexterity",
     "[ ] CorruptedFilter: Corrupted",
     "[ ] TwiceCorruptedFilter: Twice Corrupted",
-    "[ ] DesecratedFilter: Desecrated",
     "[ ] SanctifiedFilter: Sanctified",
     "[ ] UnidentifiedFilter: Unidentified",
     "[x] StatFilter: Grants Skill: Level 19 Idle Hands (Skill, min 19)",
@@ -36,8 +35,7 @@
             {
               "id": "skill.idle_hands",
               "value": {
-                "min": 19,
-                "disabled": false
+                "min": 19
               }
             }
           ]
@@ -54,9 +52,6 @@
         "misc_filters": {
           "filters": {
             "corrupted": {
-              "option": "false"
-            },
-            "desecrated": {
               "option": "false"
             }
           }

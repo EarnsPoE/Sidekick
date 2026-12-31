@@ -7,7 +7,6 @@
     "[ ] RequiresLevelFilter: Level",
     "[ ] CorruptedFilter: Corrupted",
     "[ ] TwiceCorruptedFilter: Twice Corrupted",
-    "[ ] SplitFilter: Split",
     "[ ] FracturedFilter: Fractured",
     "[ ] DesecratedFilter: Desecrated",
     "[ ] SanctifiedFilter: Sanctified",
@@ -35,9 +34,6 @@
         "misc_filters": {
           "filters": {
             "corrupted": {
-              "option": "false"
-            },
-            "split": {
               "option": "false"
             },
             "desecrated": {

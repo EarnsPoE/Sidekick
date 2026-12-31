@@ -3,13 +3,12 @@
     "[ ] UniqueRarityFilter: ",
     "[ ] QualityFilter: Quality",
     "[ ] EvasionRatingFilter: Evasion Rating",
-    "[ ] ItemLevelFilter: Item Level",
     "[ ] Poe2SocketCountFilter: Sockets",
+    "[ ] ItemLevelFilter: Item Level",
     "[ ] RequiresLevelFilter: Level",
     "[ ] RequiresDexterityFilter: Dexterity",
     "[ ] CorruptedFilter: Corrupted",
     "[ ] TwiceCorruptedFilter: Twice Corrupted",
-    "[ ] DesecratedFilter: Desecrated",
     "[ ] SanctifiedFilter: Sanctified",
     "[ ] UnidentifiedFilter: Unidentified",
     "[ ] StatFilter: 22% increased Evasion Rating (Enchant, min 20)",
@@ -41,9 +40,6 @@
           "filters": {
             "corrupted": {
               "option": "true"
-            },
-            "desecrated": {
-              "option": "false"
             }
           }
         }

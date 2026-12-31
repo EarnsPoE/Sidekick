@@ -15,7 +15,6 @@ using Sidekick.Game.Providers;
 using Sidekick.Game.Providers.Languages;
 using Sidekick.Game.Stats;
 using Sidekick.Game.TradeStats;
-using TradeFilter=Sidekick.Game.Parser.Filters.Types.TradeFilter;
 
 namespace Sidekick.Game.Parser;
 
@@ -100,7 +99,7 @@ public class StatParser
                     // When we reach the Closed rooms text, we stop parsing the unavailable rooms.
                     if (lines[lineIndex] == gameTextProvider.Texts.ModDescriptionIncursionClosedRooms) return;
 
-                    var definitions = MatchDefinitions(FilterDefinitions(item, category), lines.Skip(lineIndex))
+                    var definitions = MatchDefinitions(FilterDefinitionsByCategory(item, category), lines.Skip(lineIndex).ToList())
                         .Distinct()
                         .ToList();
                     if (definitions.Count is 0) continue;
@@ -126,13 +125,19 @@ public class StatParser
         item.Stats = item.Stats.OrderBy(x => x.BlockIndex).ThenBy(x => x.LineIndex).ToList();
     }
 
-    private IEnumerable<StatDefinition> FilterDefinitions(Item item, StatCategory category)
+    private IEnumerable<StatDefinition> FilterDefinitionsByCategory(Item item, StatCategory category)
     {
         if (item.Properties.Rarity == Rarity.Gem)
         {
             return Definitions
-                .Where(x => x.Key
-                           is StatCategory.Imbued)
+                .Where(x => x.Key is StatCategory.Imbued)
+                .SelectMany(x => x.Value);
+        }
+
+        if (item.ItemClass?.Type == ItemClass.SanctumRelic)
+        {
+            return Definitions
+                .Where(x => x.Key is StatCategory.Sanctum)
                 .SelectMany(x => x.Value);
         }
 
@@ -170,11 +175,12 @@ public class StatParser
     /// <summary>
     /// Relics and sanctum research carry sanctum modifiers. Many of them share their text with general explicit
     /// modifiers (dodge roll distance, maximum life, movement speed...), so the explicit lines of these items start
-    /// in the sanctum category and only fall back to explicit when the stat has no sanctum trade id.
+    /// in the sanctum category. Relics only match sanctum stats; sanctum research falls back to explicit when the stat
+    /// has no sanctum trade id.
     /// </summary>
     private static bool IsSanctumItem(Item item) => item.ItemClass?.Type is ItemClass.SanctumRelic or ItemClass.SanctumResearch;
 
-    private IEnumerable<StatDefinition> MatchDefinitions(IEnumerable<StatDefinition> definitions, IEnumerable<string> lines)
+    private IEnumerable<StatDefinition> MatchDefinitions(IEnumerable<StatDefinition> definitions, List<string> lines)
     {
         foreach (var definition in definitions)
         {
@@ -197,8 +203,7 @@ public class StatParser
         string text,
         List<StatDefinition> definitions,
         int blockIndex = 0,
-        int lineIndex = 0
-    )
+        int lineIndex = 0)
     {
         // Category overrides
         var categories = definitions

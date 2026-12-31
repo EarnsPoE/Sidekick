@@ -7,7 +7,6 @@
     "[ ] RequiresLevelFilter: Level",
     "[ ] CorruptedFilter: Corrupted",
     "[ ] TwiceCorruptedFilter: Twice Corrupted",
-    "[ ] SplitFilter: Split",
     "[ ] FracturedFilter: Fractured",
     "[ ] DesecratedFilter: Desecrated",
     "[ ] SanctifiedFilter: Sanctified",
@@ -36,8 +35,7 @@
             {
               "id": "enchant.stat_789117908",
               "value": {
-                "min": 27,
-                "disabled": false
+                "min": 27
               }
             }
           ]
@@ -48,9 +46,6 @@
           "filters": {
             "corrupted": {
               "option": "true"
-            },
-            "split": {
-              "option": "false"
             },
             "desecrated": {
               "option": "false"
