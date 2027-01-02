@@ -1,0 +1,10 @@
+[
+  {
+    "categoryId": "trade_filters",
+    "filterId": "price",
+    "before": "exalted_divine",
+    "id": "exalted_chaos_divine",
+    "text": "Exalted, Chaos, or Divine Orbs",
+    "reason": "Added by the trade site (not translated there as of 2027-01-02), not in the data yet"
+  }
+]

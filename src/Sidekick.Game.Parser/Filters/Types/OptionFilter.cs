@@ -21,7 +21,9 @@ public class OptionFilter(string? settingKey) : TradeFilter
         if (!string.IsNullOrEmpty(settingKey))
         {
             var settingValue = await settingsService.GetStringAsync(settingKey);
-            if (settingValue != null) Value = settingValue;
+
+            // The setting is shared by every language, and not every trade site has the same options.
+            if (settingValue != null && Options.Any(x => x.Value == settingValue)) Value = settingValue;
         }
 
         return await base.Initialize(item, settingsService);

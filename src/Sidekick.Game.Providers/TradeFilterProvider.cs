@@ -40,6 +40,9 @@ public class TradeFilterProvider
     {
         var game = await settingsService.GetGameAsync();
         Filters = await dataProvider.Read<List<TradeFilterCategory>>(game, GameDataType.TradeFilters, currentGameLanguage.Language);
+
+        var overrides = await dataProvider.ReadOverride<List<TradeFilterOptionOverride>>(game, "trade-filters.json", currentGameLanguage.Language);
+        if (overrides != null) TradeFilterOverrides.Apply(Filters, overrides);
     }
 
     public TradeFilterCategory? GetApiFilterCategory(string categoryId)
