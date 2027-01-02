@@ -20,5 +20,15 @@ Every entry can carry a `reason`. Example:
 ]
 ```
 
-After an upstream data refresh, run the tests: `StatOverrideFileTests` fails on any entry the generated data now
-covers, so it can be deleted.
+`<language>/trade-filters.json` is a list of options missing from the trade filters. An entry whose option the
+generated data already has is ignored. Fields: `categoryId`, `filterId`, `id`, `text`, and optionally `before` (the id
+of the option to insert it before, otherwise it goes last) and `reason`. Example:
+
+```json
+[
+  { "categoryId": "trade_filters", "filterId": "price", "before": "exalted_divine", "id": "exalted_chaos_divine", "text": "Exalted, Chaos, or Divine Orbs" }
+]
+```
+
+After an upstream data refresh, run the tests: `StatOverrideFileTests` and `TradeFilterOverrideFileTests` fail on any
+entry the generated data now covers, so it can be deleted.
