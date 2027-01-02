@@ -14,6 +14,7 @@ how to test without the game, and what still needs a check in game.
 | Per-stat category picker: click the category chip on a checked stat to search it as explicit, fractured, desecrated, etc. | Price check |
 | Alt+M opens the poe2db modifier page for the hovered item's base | Settings > Game > "Open the item class modifiers on poe2db" |
 | Unidentified tier filter | Price check, misc filters ("Unidentified Tier") |
+| "Exalted, Chaos, or Divine Orbs" buyout price option for PoE2, added to `data/poe2/<lang>/trade-filters.json` ahead of the upstream data refresh | Price check, trade filters ("Buyout Price") |
 | Trade sign-in keeps the account session, "signed in" shows only while the trade site accepts it, and no search is sent during a rate limit lockout | Price check |
 | Stat data overrides (`data/poe2/overrides/<lang>/stats.json`) | See `data/poe2/overrides/README.md` |
 
