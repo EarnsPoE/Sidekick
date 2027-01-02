@@ -15,7 +15,7 @@ how to test without the game, and what still needs a check in game.
 | Alt+M opens the poe2db modifier page for the hovered item's base | Settings > Game > "Open the item class modifiers on poe2db" |
 | Unidentified tier filter | Price check, misc filters ("Unidentified Tier") |
 | Trade sign-in keeps the account session, "signed in" shows only while the trade site accepts it, and no search is sent during a rate limit lockout | Price check |
-| "Exalted, Chaos, or Divine Orbs" buyout price option for PoE2 | Price check, trade filters ("Buyout Price") |
+| "Exalted, Chaos, or Divine Orbs" buyout price option for PoE2, except in Chinese (pathofexile.tw doesn't have it yet) | Price check, trade filters ("Buyout Price") |
 | Stat and trade filter data overrides (`data/poe2/overrides/<lang>/stats.json` and `trade-filters.json`) | See `data/poe2/overrides/README.md` |
 
 ## Getting a build

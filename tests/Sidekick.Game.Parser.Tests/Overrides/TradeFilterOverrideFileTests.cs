@@ -34,6 +34,12 @@ public class TradeFilterOverrideFileTests
         var redundant = TradeFilterOverrides.GetRedundant(categories, overrides);
         Assert.True(redundant.Count == 0, "These overrides are now in the generated data and can be deleted: " + string.Join(", ", redundant.Select(x => x.Id)));
 
+        Assert.All(overrides.Where(x => x.Before != null), entry =>
+        {
+            var options = categories.Single(x => x.Id == entry.CategoryId).Filters.Single(x => x.Id == entry.FilterId).Options!;
+            Assert.Contains(options, x => x.Id == entry.Before);
+        });
+
         TradeFilterOverrides.Apply(categories, overrides);
         Assert.Equal(overrides.Count, TradeFilterOverrides.GetRedundant(categories, overrides).Count);
     }

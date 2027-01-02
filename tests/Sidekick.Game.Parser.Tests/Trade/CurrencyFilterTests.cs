@@ -18,8 +18,7 @@ public class CurrencyFilterTests(Poe2EnglishFixture fixture)
         await fixture.SettingsService.SetAsync(SettingKey, OptionId);
         try
         {
-            var name = Path.GetFileNameWithoutExtension(Directory.GetFiles(TradeRequestSnapshot.GetFixtureFolder(FixtureSet), "*.txt").Order().First());
-            var item = fixture.Parser.ParseItem(TradeRequestSnapshot.ReadFixture(FixtureSet, name));
+            var item = fixture.Parser.ParseItem(TradeRequestSnapshot.ReadFixture(FixtureSet, "magic-ring-one-prefix"));
             var filters = await fixture.GetAllTradeFilters(item);
 
             var filter = filters.OfType<ExpandableFilter>().SelectMany(x => x.Filters).OfType<CurrencyFilter>().Single();
@@ -27,6 +26,27 @@ public class CurrencyFilterTests(Poe2EnglishFixture fixture)
 
             var request = JsonNode.Parse(TradeRequestSnapshot.Render(item, filters))!["request"]!;
             Assert.Equal(OptionId, (string?)request["query"]!["filters"]!["trade_filters"]!["filters"]!["price"]!["option"]);
+        }
+        finally
+        {
+            await fixture.SettingsService.DeleteSettingAsync(SettingKey);
+        }
+    }
+
+    [Theory]
+    [InlineData("divine", "divine")]
+    [InlineData("not_on_this_site", null)]
+    public async Task SavedOptionIsRestoredOnlyWhenTheSiteHasIt(string saved, string? expected)
+    {
+        await fixture.SettingsService.SetAsync(SettingKey, saved);
+        try
+        {
+            var item = fixture.Parser.ParseItem(TradeRequestSnapshot.ReadFixture(FixtureSet, "magic-ring-one-prefix"));
+            var filters = await fixture.GetAllTradeFilters(item);
+
+            var filter = filters.OfType<ExpandableFilter>().SelectMany(x => x.Filters).OfType<CurrencyFilter>().Single();
+            Assert.Equal(expected, filter.Value);
+            Assert.Equal(saved, await fixture.SettingsService.GetStringAsync(SettingKey));
         }
         finally
         {

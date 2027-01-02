@@ -30,5 +30,8 @@ of the option to insert it before, otherwise it goes last) and `reason`. Example
 ]
 ```
 
+Only add an option to the languages whose trade site lists it (`<site>/api/trade2/data/filters`), since its id is sent
+to that site. This is why `zh` has no `exalted_chaos_divine`.
+
 After an upstream data refresh, run the tests: `StatOverrideFileTests` and `TradeFilterOverrideFileTests` fail on any
 entry the generated data now covers, so it can be deleted.
