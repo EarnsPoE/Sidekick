@@ -3,11 +3,13 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Sidekick.Apis.Common.Cloudflare;
+using Sidekick.Apis.Common.Genie;
 using Sidekick.Apis.Common.Limiter;
 using Sidekick.Apis.Common.States;
 using Sidekick.Apis.Poe.Trade.Authentication;
 using Sidekick.Apis.Poe.Trade.Clients.Models;
 using Sidekick.Common.Exceptions;
+using Sidekick.Common.Settings;
 using Sidekick.Game.Providers.Languages;
 
 namespace Sidekick.Apis.Poe.Trade.Clients;
@@ -19,7 +21,9 @@ public class TradeApiHandler
     IApiStateProvider apiStateProvider,
     ICurrentGameLanguage currentGameLanguage,
     ILogger<TradeApiHandler> logger,
-    IAuthenticationService authenticationService
+    IAuthenticationService authenticationService,
+    GenieGovernor genieGovernor,
+    ISettingsService settingsService
 ) : DelegatingHandler
 {
     public const string ClientName = "PoeTradeClient";
@@ -33,26 +37,17 @@ public class TradeApiHandler
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var limitHandler = limitProvider.Get(ClientName);
-        ThrowIfBlocked(limitHandler);
+        if (await settingsService.GetDateTimeAsync(SettingKeys.TradeBlockedUntil) is { } blockedUntil && blockedUntil > DateTimeOffset.UtcNow)
+        {
+            limitHandler.RestoreBlockedUntil(blockedUntil);
+        }
 
-        apiStateProvider.Update(ClientName, ApiState.Throttled);
-
-        using var lease = await limitHandler.Lease(cancellationToken: cancellationToken);
-        apiStateProvider.Update(ClientName, ApiState.Working);
-
-        // The request that was sent while this one waited can have exceeded the limit.
-        ThrowIfBlocked(limitHandler);
-
-        // The cookies are read after the wait, since the user can sign in meanwhile.
         request.Headers.TryAddWithoutValidation("X-Powered-By", "Sidekick");
-        await InitializeCookies(request, cancellationToken);
 
-        var response = await base.SendAsync(request, cancellationToken);
+        var response = await Send(request, true, cancellationToken);
         response = await HandleRedirect(request, response, cancellationToken);
         response = await HandleForbidden(request, response, cancellationToken);
 
-        // The limits must be read before the error handling below throws, since refused requests also carry them.
-        limitHandler.HandleResponse(response);
         HandleRateLimitRules(response);
 
         await LogRequest(request, response, cancellationToken);
@@ -63,6 +58,68 @@ public class TradeApiHandler
         if (response.IsSuccessStatusCode) return response;
 
         throw new ApiErrorException();
+    }
+
+    /// <summary>
+    /// Sends one request to the website, within its limits.
+    /// </summary>
+    private async Task<HttpResponseMessage> Send(HttpRequestMessage request, bool initializeCookies, CancellationToken cancellationToken)
+    {
+        var limitHandler = limitProvider.Get(ClientName);
+        ThrowIfBlocked(limitHandler);
+
+        apiStateProvider.Update(ClientName, ApiState.Throttled);
+
+        GenieLease? genieLease;
+        try
+        {
+            genieLease = await genieGovernor.Acquire(GetRequestKind(request), limitHandler, cancellationToken);
+        }
+        catch
+        {
+            // Nothing waits anymore, and the exception tells the user when to try again.
+            apiStateProvider.Update(ClientName, ApiState.Working);
+            throw;
+        }
+
+        var isSent = false;
+        HttpResponseMessage? response = null;
+        try
+        {
+            // Genie knows the limits better, because it also counts its own requests.
+            using var lease = genieLease == null ? await limitHandler.Lease(cancellationToken) : null;
+            apiStateProvider.Update(ClientName, ApiState.Working);
+
+            // The request that was sent while this one waited can have exceeded the limit.
+            ThrowIfBlocked(limitHandler);
+
+            // The cookies are read after the wait, since the user can sign in meanwhile.
+            if (initializeCookies) await InitializeCookies(request, cancellationToken);
+
+            isSent = true;
+            response = await base.SendAsync(request, cancellationToken);
+
+            // The limits must be read before the error handling throws, since refused requests also carry them.
+            limitHandler.HandleResponse(response, isLeased: lease != null);
+        }
+        finally
+        {
+            if (genieLease != null) await genieGovernor.Report(genieLease, limitHandler, isSent, response);
+        }
+
+        if (limitHandler.BlockedFor != null)
+        {
+            await settingsService.SetAsync(SettingKeys.TradeBlockedUntil, limitHandler.BlockedUntil);
+        }
+
+        return response;
+    }
+
+    private static string GetRequestKind(HttpRequestMessage request)
+    {
+        var path = request.RequestUri?.AbsolutePath ?? string.Empty;
+        if (path.Contains("/search/")) return "search";
+        return path.Contains("/fetch/") ? "fetch" : "other";
     }
 
     private async Task InitializeCookies(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -108,7 +165,8 @@ public class TradeApiHandler
         if (response.StatusCode != HttpStatusCode.Moved
             && response.StatusCode != HttpStatusCode.MovedPermanently
             && response.StatusCode != HttpStatusCode.Redirect
-            && response.StatusCode != HttpStatusCode.RedirectKeepVerb)
+            && response.StatusCode != HttpStatusCode.RedirectKeepVerb
+            && response.StatusCode != HttpStatusCode.PermanentRedirect)
         {
             return response;
         }
@@ -136,10 +194,10 @@ public class TradeApiHandler
 
         logger.LogInformation("[PoeTradeHandler] Redirecting to {redirectUri}.", redirectUri);
 
-        request.RequestUri = redirectUri;
+        request.RequestUri = new Uri(request.RequestUri!, redirectUri);
 
         // Retry the request with the new URI
-        return await base.SendAsync(request, cancellationToken);
+        return await Send(request, false, cancellationToken);
     }
 
     private async Task<HttpResponseMessage> HandleForbidden(HttpRequestMessage request, HttpResponseMessage response, CancellationToken cancellationToken)
@@ -157,9 +215,7 @@ public class TradeApiHandler
         }
 
         // Retry the request with new cookies
-        await InitializeCookies(request, cancellationToken);
-
-        var retryResponse = await base.SendAsync(request, cancellationToken);
+        var retryResponse = await Send(request, true, cancellationToken);
         if (retryResponse.IsSuccessStatusCode)
         {
             logger.LogInformation("[PoeTradeHandler] Successfully completed Cloudflare challenge and retried request");

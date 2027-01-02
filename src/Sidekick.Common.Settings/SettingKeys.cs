@@ -47,6 +47,16 @@ public static class SettingKeys
     /// </summary>
     public const string PriceCheckAdvancedCopy = nameof(PriceCheckAdvancedCopy);
 
+    /// <summary>
+    /// Whether trade requests go through the rate limit governor of PoE Pricing Genie while it is running.
+    /// </summary>
+    public const string TradeShareLimitsWithGenie = nameof(TradeShareLimitsWithGenie);
+
+    /// <summary>
+    /// The time until which the trade website refuses requests, so a restart does not forget a lockout.
+    /// </summary>
+    public const string TradeBlockedUntil = nameof(TradeBlockedUntil);
+
     public const string SaveWindowPositions = nameof(SaveWindowPositions);
 
     public const string WealthItemTotalMinimum = nameof(WealthItemTotalMinimum);
